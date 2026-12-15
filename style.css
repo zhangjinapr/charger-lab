@@ -21,8 +21,7 @@ h1,h2,h3,p{margin:0}
 h1{font-size:clamp(28px,3.42vw,46px);line-height:1.36;font-weight:900;letter-spacing:-1px}
 p,footer{color:#48566f}
 .heading p{font-size:clamp(16px,1.6vw,22px);margin-top:4px}
-.primary,.row .active,#play{background:var(--blue);color:white}
-.heading .primary{font-size:clamp(18px,1.55vw,23px);padding:12px 27px;gap:14px;border-radius:14px}
+#play{background:var(--blue);color:white}
 .lab,.box,article,.transport,dialog{background:white;border:1px solid var(--line);border-radius:18px}
 .lab{padding:0 13px 13px;background:radial-gradient(#ccdbee .95px,transparent 1px) 0 0/18px 18px,white;box-shadow:0 8px 30px #15478409;border-color:#a7bcda}
 #board,article svg{display:block;width:100%}
@@ -68,11 +67,11 @@ strong{font-size:20px}.tools{gap:0}.tools button{font-size:16px}
 .bar{flex-wrap:wrap;height:auto;padding:8px 0}
 strong svg{width:30px}strong{gap:5px;font-size:18px}
 .tools button{font-size:14px}
-.heading{display:grid;grid-template-columns:1fr auto;margin:16px 0 12px}
+.heading{display:grid;grid-template-columns:1fr;margin:16px 0 12px}
 .heading>div{display:contents}
 h1{grid-column:1/-1;font-size:clamp(21px,6.1vw,30px);letter-spacing:0}
 .heading p{font-size:14px;line-height:1.5;margin:0}
-.heading .primary,button,select{font-size:14px;padding:7px 10px;gap:5px;white-space:nowrap}
+button,select{font-size:14px;padding:7px 10px;gap:5px;white-space:nowrap}
 .lab{padding:0 6px 6px}
 .transport{flex-wrap:wrap;padding:6px 10px}
 .track{flex-basis:100%;order:3;margin:7px 7px 0}
@@ -86,7 +85,7 @@ dialog button,select{font-size:13px;padding:6px}
 }
 [hidden]{display:none!important}.heading p{text-wrap:pretty}
 .author-link{margin-right:auto;margin-left:16px;text-decoration:none;font-size:14px;font-weight:600}
-.codes{display:flex;justify-content:center;gap:clamp(16px,6vw,90px);flex-wrap:wrap}
+.codes{display:flex;flex-direction:column;align-items:center;gap:32px}
 figure{margin:0;text-align:center;width:min(100%,300px)}
 figure img{width:100%;height:400px;object-fit:contain;display:block;margin:10px auto}
 figcaption{font-weight:700;font-size:19px}

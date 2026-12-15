@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)]
-let time=0, polarity=0, reversed=false, running=false, last=0
+let time=0, polarity=0, running=false, last=0
 const narrow=matchMedia('(max-width:760px)'), blue='#0649f9', orange='#ff8000', ink='#071333'
 $('full').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
@@ -83,20 +83,16 @@ function diode(x,y,a,id,on,dx,dy){
 let previous=''
 const color=id=>$('pin'+id).value==='L'?'#df3644':$('pin'+id).value==='N'?'#1662eb':'#939fb2'
 function draw(sign){
- const m=narrow.matches,key=[sign,reversed,m,$('pinA').value,$('pinB').value].join()
+ const m=narrow.matches,key=[sign,m,$('pinA').value,$('pinB').value].join()
  if(key===previous)return
  previous=key
  const pos=sign>0,neg=sign<0,c=sign?orange:'#737e93'
  const board=$('board')
  board.setAttribute('viewBox',m?'0 0 540 506':'0 0 1170 320')
  const plug=`<g transform="${m?'translate(43 -24) scale(.69)':''}">
- <image href="plug.webp" x="38" y="52" width="420" height="210" style="filter:drop-shadow(0px 9px 9px #233d6126);transform-origin:240px 160px;transform:scaleY(${reversed?-1:1})"/>
- ${label(50,136,reversed?'B':'A',22,color(reversed?'B':'A'))}${label(50,199,reversed?'A':'B',22,color(reversed?'A':'B'))}</g>`
+ <image href="plug.webp" x="38" y="52" width="420" height="210" style="filter:drop-shadow(0px 9px 9px #233d6126)"/>
+ ${label(50,136,'A',22,color('A'))}${label(50,199,'B',22,color('B'))}</g>`
  const wires=m?['M839 -107C922 -107 916 -8 822 -8H617Q564 -8 564 43V160H595','M839 -87C935 -87 920 -20 920 0V105Q920 160 845 160']:['M380 148C490 148 502 102 565 149Q580 160 595 160','M380 171C475 171 502 205 550 193Q580 184 615 184H744Q800 184 845 160']
- if(reversed){
-  wires[0]=wires[0].replace('M380 148','M380 171').replace('M839 -107','M839 -87')
-  wires[1]=wires[1].replace('M380 171','M380 148').replace('M839 -87','M839 -107')
- }
  const red=color('A'),blu=color('B')
  const stem=sign?arrow(862,35,0)+arrow(1000,81,90)+arrow(1000,242,90)+arrow(930,285,180):''
  board.innerHTML=`<g font-family="Arial,Microsoft YaHei,sans-serif" font-weight="600">
@@ -288,11 +284,10 @@ for(const x of points){
  $('ticks').append(btn)
 }
 $('play').onclick=()=>{running=!running;playback()}
-$('flip').onclick=()=>{pause();reversed=!reversed;const a=$('pinA'),b=$('pinB');[a.value,b.value]=[b.value,a.value];configure(true);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('board').querySelector('image').animate([{scale:'1 -1'},{scale:'1 1'}],350)}
-function configure(flip=false,autoplay=true){
+function configure(autoplay=true){
  const a=$('pinA').value,b=$('pinB').value
  polarity=a&&b&&a!==b?(a==='L'?1:-1):0
- if(!flip){lastSign=0;previousTime=0;warnedAt=null;clearFlash();time=0;reversed=false;running=autoplay && !!polarity}
+ lastSign=0;previousTime=0;warnedAt=null;clearFlash();time=0;running=autoplay && !!polarity
  $('tip').textContent=polarity?'红色为火线，蓝色为零线':a&&b?'两端不能同为'+(a==='L'?'火线':'零线')+'，请重新选择':'一端选火线，另一端选零线'
  $('tip').classList.toggle('invalid',!!(a&&b&&!polarity))
  for(const pin of ['A','B']){
@@ -300,7 +295,7 @@ function configure(flip=false,autoplay=true){
   select.dataset.wire=select.value
   select.closest('label').style.color=color(pin)
  }
- all('#flip,#play,#time,#ticks button,button[onclick^="jump"]').forEach(b=>b.disabled=!polarity)
+ all('#play,#time,#ticks button,button[onclick^="jump"]').forEach(b=>b.disabled=!polarity)
  for(const btn of $('ticks').children)btn.lastChild.textContent=pointName(+btn.dataset.t)+(+btn.dataset.t%10===0?'·最小':'·最大')
  charts();playback();update()
 }
@@ -309,7 +304,7 @@ $('pinA').onchange=$('pinB').onchange=({target})=>{
  other.value=target.value==='L'?'N':'L'
  configure()
 }
-$('reset').onclick=()=>{$('pinA').value='L';$('pinB').value='N';configure(false,false)}
+$('reset').onclick=()=>{$('pinA').value='L';$('pinB').value='N';configure(false)}
 narrow.onchange=update
 let fraction=0
 function frame(now){
