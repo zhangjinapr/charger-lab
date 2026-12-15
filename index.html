@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电路实验室 · 充电器为什么能反插？</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,"><body><header><div class="bar">
+<strong><svg viewBox="0 0 40 40"><path d="M5 21H12L16 10L23 30L28 17L30 21H35"/></svg>电路实验室</strong><a class="author-link" href="#author">交流与支持</a>
+<nav><button>反插实验</button><button>充电全过程</button><button>随堂测验</button></nav>
+<div class="tools"><button onclick="manual()"><svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6"/></svg>原文档</button><button id="full"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg><span>全屏</span></button></div></div></header>
+<main>
+<section>
+<div class="heading"><div><h1>插头反过来，为什么还能充电？</h1><p>翻转插头，观察电流路径和输出极性的变化。</p></div>
+<button class="primary" id="flip"><svg viewBox="0 0 24 24"><path d="M3 10A9 9 0 0 1 20 8M20 3V8H15M21 14A9 9 0 0 1 4 16M4 21V16H9"/></svg>翻转插头</button></div>
+<div class="lab">
+<svg id="board" role="img" aria-label="两脚插头连接四只二极管组成的全波整流桥，橙色箭头表示传统电流方向"></svg>
+<div class="transport"><div class="pair"><button id="play"></button><button id="speed">慢放</button></div>
+<div class="track"><input id="phase" type="range" min="0" max="360" value="90" aria-label="电源相位"><div id="ticks"></div></div>
+<button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg>重置</button></div>
+<div class="charts"><article><h3>输入电压 <output id="vin"></output></h3><svg id="wave0"></svg></article>
+<article><h3>整流后电压 <output id="vout"></output></h3><svg id="wave1"></svg></article></div>
+</div>
+<div class="box"><h2 id="state"></h2><p id="route"></p><p id="reason"></p>
+<div class="row"><button onclick="jump(90)">看正半周</button><button onclick="jump(270)">看负半周</button><button onclick="jump(180)">看过零点</button><button onclick="manual(7)">对照原图 · 第 7 页</button></div>
+<h2>为什么换了两根线，电流还能沿同一方向流过负载？</h2>
+<p>把插座两孔之间的电压想成不断改变方向的推力。以 220 V、50 Hz 交流电为例，20 毫秒完成一个周期，每 10 毫秒两端电位的高低就互换一次。翻转两脚插头，相当于在同一时刻交换 A、B 接到的插孔，电压 U<sub>AB</sub> 就变成原来的相反数。</p>
+<p>二极管像单向阀，沿三角形尖端指向横线的方向导电。上面两只让电流从电位较高的一端进入正极，下面两只让它从负极回到电位较低的一端。看橙色箭头，无论哪一对接力，右侧电阻中的电流都从上往下流。</p>
+<p><b>理想整流桥的输出为 |U<sub>AB</sub>|。</b> 蓝线翻转时，橙线把负半周翻到上面，所以每秒出现 100 个波峰。220 V 是有效值，峰值约为 311 V。此处用电阻代替后级，忽略管压降，尚未接滤波电容。实际电路接入电容后，整流桥通常只在波峰附近短时导通。</p>
+<button class="primary" onclick="page(1)">接下来，怎样得到 5 V？</button></div>
+</section>
+<section hidden><div class="heading"><div><h1>从交流电到手机电池</h1><p>沿着能量传递的方向，逐步拆解 DER-267 的工作过程。</p></div></div>
+<div class="box"><div class="row" id="steps"></div><div id="lesson"></div><div class="row"><button id="prev">上一步</button><button class="primary" id="next">下一步</button><button onclick="manual(8)">阅读原文 · 第 8 页</button></div></div></section>
+<section hidden><div class="heading"><div><h1>随堂测验</h1><p>先预测，再用实验验证你的判断。</p></div></div><div class="box" id="quiz"></div></section>
+<aside id="author" class="box">
+<h2>张专注物理 · 交流与支持</h2>
+<p>有想讨论的物理问题，或想给课件提建议？欢迎扫码加我微信。课件免费开放，打赏完全自愿。</p>
+<div class="codes">
+<figure><figcaption>加微信好友</figcaption><a href="wechat.png" target="_blank" rel="noopener"><img src="wechat.png" alt="张专注物理的微信好友二维码"></a><a href="wechat.png" download>保存好友码</a></figure>
+<figure><figcaption>微信自愿打赏</figcaption><a href="tip.png" target="_blank" rel="noopener"><img src="tip.png" alt="张专注物理的微信打赏二维码"></a><a href="tip.png" download>保存打赏码</a></figure>
+</div>
+<p>点击图片查看大图，或保存后用微信扫一扫从相册识别。谢谢你支持我继续制作物理课件！</p>
+</aside><footer><div>仅限网页模拟。只讨论允许双向插入的对称两脚插头。请勿改动带极性的插头、接地脚或拆机接触市电。</div><div>Power Integrations · DER-267 Rev. 1.1 · 图 2 与第 4 节　<a href="der267.pdf" download>下载原文 PDF</a></div></footer>
+</main>
+<dialog><div class="row"><b>DER-267 · 原文档</b><a id="open" target="_blank" rel="noopener">新窗口打开</a><a href="der267.pdf" download>下载 PDF</a><button onclick="this.closest('dialog').close()">关闭</button></div><div class="row reader"><button id="back">上一页</button><select id="num" aria-label="页码"></select><button id="forward">下一页</button><button id="less" aria-label="缩小">−</button><button id="fit">适宽</button><button id="more" aria-label="放大">＋</button><button onclick="showDoc(7)">电路图</button></div><div id="paper"><img id="sheet" alt="原文页面"></div></dialog>
+<script src="lab.js"></script><script src="lesson.js"></script></body></html>
+
+
+
