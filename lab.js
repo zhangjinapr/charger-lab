@@ -87,6 +87,41 @@ function draw(sign){
 }
 function sine(t){return Math.sin(t*Math.PI/10)*polarity}
 function yAt(t,j){return j?122-104*Math.abs(sine(t)):70-52*sine(t)}
+const points=[0,5,10,15,20]
+function pointName(t){
+ if(t%10===0)return '过零点'
+ return sine(t)>0?'最大值':'最小值'
+}
+function bindCursor(svg,j){
+ svg.setAttribute('tabindex','0')
+ svg.setAttribute('role','slider')
+ svg.setAttribute('aria-label',(j?'整流后':'输入')+'电压时间游标，左右键微调，Shift 加左右键选择关键点')
+ svg.setAttribute('aria-valuemin',0)
+ svg.setAttribute('aria-valuemax',20)
+ function seek(e){
+  const rect=svg.getBoundingClientRect()
+  const x=(e.clientX-rect.left)/rect.width*520
+  const t=Math.min(20,Math.max(0,(x-65)/21.6))
+  const near=Math.round(t/5)*5
+  jump(Math.abs(t-near)<0.18 && !e.shiftKey?near:Math.round(t*100)/100)
+ }
+ svg.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary)return
+  svg.setPointerCapture(e.pointerId)
+  const marker=e.target.closest('[data-peak]')
+  if(marker)jump(+marker.dataset.peak)
+  else seek(e)
+ }
+ svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))seek(e)}
+ svg.onpointerup=e=>{if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId)}
+ svg.onkeydown=e=>{
+  const dir={ArrowLeft:-1,ArrowRight:1,ArrowUp:1,ArrowDown:-1}[e.key]
+  if(!dir&&!['Home','End'].includes(e.key))return
+  e.preventDefault()
+  const next=dir?(e.shiftKey?(dir>0?Math.floor(time/5)+1:Math.ceil(time/5)-1)*5:Math.round(time*100+dir)/100):e.key==='Home'?0:20
+  jump(Math.min(20,Math.max(0,next)))
+ }
+}
 function charts(){
  for(let j=0;j<2;j++){
  let svg=$('wave'+j),c=j?orange:blue
@@ -96,15 +131,26 @@ function charts(){
  for(let y of j?[18,122]:[18,70,122])s+=line('M65 '+y+'H497','#c7d2e5',1)+label(40,y+5,y===18?'311':y===70||j?'0':'−311',15)
  let path=''
  for(let x=0;x<=20;x+=0.125)path+=(x?'L':'M')+(65+x*21.6)+' '+yAt(x,j)
- svg.innerHTML=s+label(13,75,'V',14)+label(281,165,'时间 t (ms)',14)+(polarity?line(path,c,3):'')+`<g id="cursor${j}"><path d="M0 18V122" stroke="${c}" stroke-dasharray="4 4"/><circle r="6" fill="${c}" stroke="white" stroke-width="2"/></g>`
- svg.style.cursor=polarity?'crosshair':'default'
- svg.onclick=e=>{let r=svg.getBoundingClientRect();jump(Math.max(0,Math.min(20,Math.round(((e.clientX-r.left)/r.width*520-65)/21.6*100)/100)))}
+ const marks=j?'':[5,15].map(t=>{
+  const x=65+t*21.6,y=yAt(t,0)
+  return dot(x,y,c,5)+dot(x,y,'white',3)+'<g data-peak="'+t+'">'+label(x+61,y+5,pointName(t),15,c)+'</g>'
+ }).join('')
+ svg.innerHTML=s+label(13,75,'V',14)+label(281,165,'时间 t (ms)',14)+line(path,c,3)+marks+
+ `<g id="cursor${j}"><path d="M0 10V128" stroke="${c}" stroke-width="2.3" stroke-dasharray="5 4"/><circle r="7" fill="${c}" stroke="white" stroke-width="2"/></g>`
+ bindCursor(svg,j)
  }
 }
 function update(){
  let v=311.127*sine(time)
  if(Math.abs(v)<.05)v=0
  draw(Math.sign(v))
+ const current=$('board').querySelector('.current')
+ if(current)current.style.strokeDashoffset=-time*27
+ const t=time.toFixed(2)
+ $('readTime').textContent='t = '+t+' ms'
+ const name=points.includes(time)?'输入'+pointName(time)+' · ':''
+ $('snapshot').textContent=v===0?'过零点 · 电流为零':name+(v>0?'D3、D4 导通':'D2、D5 导通')
+ for(const btn of $('ticks').children)btn.classList.toggle('selected',Number(btn.dataset.t)===time)
  $('time').value=time
  $('clock').textContent='t = '+time.toFixed(2)+' ms'
  if(!polarity){
@@ -115,6 +161,8 @@ function update(){
  for(let j=0;j<2;j++)$('cursor'+j).style.display=''
  $('vin').value=v.toFixed(1)+' V';$('vout').value=Math.abs(v).toFixed(1)+' V'
  for(let j=0;j<2;j++){
+ $('wave'+j).setAttribute('aria-valuenow',t)
+ $('wave'+j).setAttribute('aria-valuetext',t+' 毫秒，'+(j?Math.abs(v):v).toFixed(1)+' 伏')
  let g=$('cursor'+j);g.setAttribute('transform','translate('+(65+21.6*time)+' 0)');g.lastChild.setAttribute('cy',yAt(time,j))
  }
 }
@@ -124,9 +172,15 @@ function playback(){
  $('play').ariaLabel=running?'暂停':'播放'
 }
 function pause(){running=false;playback()}
-function jump(x){if(!polarity)return;pause();time=x;update()}
+function jump(x){if(!polarity)return;if(running)pause();time=x;update()}
 $('time').oninput=e=>jump(+e.target.value)
-for(let x=0;x<=20;x+=5)$('ticks').innerHTML+='<button onclick="jump('+x+')">'+x+' ms</button>'
+for(const x of points){
+ const btn=document.createElement('button')
+ btn.dataset.t=x
+ btn.innerHTML='<span>'+x+' ms</span><small></small>'
+ btn.onclick=()=>jump(x)
+ $('ticks').append(btn)
+}
 $('play').onclick=()=>{running=!running;playback()}
 $('speed').onclick=()=>{speed=speed===1?2:speed===2?.5:1;$('speed').textContent=speed===1?'慢放':speed===2?'快放':'极慢'}
 $('flip').onclick=()=>{pause();reversed=!reversed;const a=$('pinA'),b=$('pinB');[a.value,b.value]=[b.value,a.value];configure(true);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('board').querySelector('image').animate([{scale:'1 -1'},{scale:'1 1'}],350)}
@@ -142,6 +196,7 @@ function configure(flip=false,autoplay=true){
   select.closest('label').style.color=color(pin)
  }
  all('#flip,#play,#speed,#time,#ticks button,button[onclick^="jump"]').forEach(b=>b.disabled=!polarity)
+ for(const btn of $('ticks').children)btn.lastChild.textContent=pointName(+btn.dataset.t)
  charts();playback();update()
 }
 $('pinA').onchange=$('pinB').onchange=({target})=>{
@@ -151,7 +206,18 @@ $('pinA').onchange=$('pinB').onchange=({target})=>{
 }
 $('reset').onclick=()=>{$('pinA').value='L';$('pinB').value='N';speed=1;$('speed').textContent='慢放';configure(false,false)}
 narrow.onchange=update
-function frame(now){if(running){time=(time+Math.min(now-last,60)*speed/600)%20;update()}last=now;requestAnimationFrame(frame)}
+let fraction=0
+function frame(now){
+ if(running){
+  const next=time+fraction+Math.min(now-last,60)*speed/600
+  const rounded=Math.round(next*100)/100
+  fraction=next-rounded
+  time=rounded>=20?0:rounded
+  update()
+ }else fraction=0
+ last=now
+ requestAnimationFrame(frame)
+}
 page(0);$('reset').click();requestAnimationFrame(frame)
 
 

@@ -111,11 +111,22 @@ figcaption{font-weight:700;font-size:19px}
 #tip{color:#48566f;font-size:14px}
 #clock{margin-left:auto;font:600 16px Consolas,monospace}
 #ticks button{white-space:nowrap}
-.current{display:none}
-.moving .current{display:block;animation:flow .55s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-25}}
-@media(prefers-reduced-motion:reduce){.moving .current{display:none}}
 @media(max-width:900px){.wiring{gap:8px;justify-content:space-between;font-size:14px}.wiring select{padding:5px;margin:0}#tip{font-size:12px}#clock{font-size:13px}#ticks button{font-size:12px}.track{margin-inline:12px}}
 @media(max-width:600px){.wiring label{width:47%}.wiring select{width:70%}}
 @media(max-width:370px){.wiring select{width:65%}}
 #ticks button{width:48px;margin:0 -24px;height:24px}
+
+#ticks{height:44px;margin-top:4px}
+#ticks button{display:flex;flex-direction:column;gap:1px;width:62px;margin:0 -31px;height:44px;border-radius:8px;color:#364865}
+#ticks small{font:600 13px/1.5 "Microsoft YaHei",sans-serif}
+#ticks button:hover,#ticks .selected{background:#dfebff;color:#0649f9}
+.instant{background:white;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 2%;font-size:15px;font-weight:600}
+#readTime{color:#0649f9;font:600 15px Consolas,monospace;white-space:nowrap}
+.charts{margin-top:0}
+.charts svg{cursor:ew-resize;touch-action:none;user-select:none;outline-offset:2px}
+.charts svg:focus-visible{outline:2px solid var(--blue)}
+@media(max-width:900px){#ticks button{width:50px;margin:0 -25px}#ticks small,.instant,#readTime{font-size:12px}}
+@media(min-width:761px) and (max-width:960px){.transport{gap:6%}}
+#ticks button.selected{background:#dceaff;color:#0649f9}
+.charts svg:focus:not(:focus-visible){outline:none}
+[data-peak]{cursor:pointer;paint-order:stroke;stroke:white;stroke-width:4;stroke-linejoin:round}
