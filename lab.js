@@ -102,8 +102,7 @@ function bindCursor(svg,j){
   const rect=svg.getBoundingClientRect()
   const x=(e.clientX-rect.left)/rect.width*520
   const t=Math.min(20,Math.max(0,(x-65)/21.6))
-  const near=Math.round(t/5)*5
-  jump(Math.abs(t-near)<0.18 && !e.shiftKey?near:Math.round(t*100)/100)
+  jump(Math.round(t*100)/100)
  }
  svg.onpointerdown=e=>{
   if(e.button!==0||!e.isPrimary)return
@@ -112,7 +111,9 @@ function bindCursor(svg,j){
   if(marker)jump(+marker.dataset.peak)
   else seek(e)
  }
- svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))seek(e)}
+ svg.onpointermove=e=>{
+  if(e.isPrimary && svg.hasPointerCapture(e.pointerId))seek(e)
+ }
  svg.onpointerup=e=>{if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId)}
  svg.onkeydown=e=>{
   const dir={ArrowLeft:-1,ArrowRight:1,ArrowUp:1,ArrowDown:-1}[e.key]
