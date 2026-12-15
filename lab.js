@@ -34,8 +34,8 @@ const line=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${
 const dot=(x,y,c=ink,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
 function arrow(x,y,a){return `<path transform="translate(${x} ${y}) rotate(${a})" fill="${orange}" d="M9 0L-7 -7V7Z"/>`}
 function diode(x,y,a,id,on,dx,dy){
- const c=on?orange:'#737e93'
- return `<g transform="translate(${x} ${y}) rotate(${a})" stroke="${c}" stroke-width="3.5">
+ const c=on?'currentColor':'#737e93'
+ return `<g class="${on?'conducting':'blocked'}" data-diode="${id}" transform="translate(${x} ${y}) rotate(${a})" stroke="${c}" stroke-width="3.5">
  <path d="M-88.4 0H88.4"/><path d="M-15 -17V17L15 0Z" fill="${on?'#ffd183':'#dce2eb'}"/><path d="M15 -19V19"/></g>`+
  (on?arrow(x+dx*0.69,y+dy*0.69,a):'')+label(x-dx*.13+(x<720?-31:31),y+(y<160?-19:34),id,21,on?'#b95400':ink)
 }
@@ -75,15 +75,7 @@ function draw(sign){
  ${dot(595,160)}${dot(845,160)}${dot(720,35)}${dot(720,285)}
  ${label(m?586:585,138,'A',22,color('A'))}${label(862,149,'B',22,color('B'))}${label(720,24,'⊕',26)}${label(720,313,'⊖',26)}
  </g>${plug}</g>`
- if(!polarity){
-  $('state').textContent='先给 A、B 两端选择不同的接线'
-  $('route').textContent='一端接火线 L，另一端接零线 N。设置完成后自动慢放，橙色箭头表示电流方向。'
-  $('reason').textContent='预测一下，在同一时刻翻转插头，电阻 R 中的电流会反向吗？'
-  return
- }
- $('state').textContent=sign?(pos?'A 比 B 电位高，D3 和 D4 导通':'B 比 A 电位高，D2 和 D5 导通'):'过零点，A 和 B 电位相等'
- $('route').textContent=sign?(pos?'A → D3 → 正极 → 电阻 R → 负极 → D4 → B':'B → D2 → 正极 → 电阻 R → 负极 → D5 → A'):'输入和输出都为 0 V，电阻中暂时没有电流。'
- $('reason').textContent='红线代表火线 L，蓝线代表零线 N。橙色箭头表示电流方向。在同一时刻翻转插头，比较两张图的读数。'
+
 }
 function sine(t){return Math.sin(t*Math.PI/10)*polarity}
 function yAt(t,j){return j?122-104*Math.abs(sine(t)):70-52*sine(t)}
@@ -142,10 +134,29 @@ function charts(){
  bindCursor(svg,j)
  }
 }
+// Remember the last conducting pair even when the cursor lands exactly on zero.
+let lastSign=0, flashTimer=0
+function clearFlash(){
+ clearTimeout(flashTimer)
+ $('board').classList.remove('switched')
+}
+function trackPath(sign){
+ if(!sign){clearFlash();return}
+ if(lastSign && lastSign!==sign){
+  const board=$('board')
+  // Reuse the pulse during rapid scrubbing instead of stacking animations.
+  if(!board.classList.contains('switched')){
+   board.classList.add('switched')
+   flashTimer=setTimeout(clearFlash,1560)
+  }
+ }
+ lastSign=sign
+}
 function update(){
  let v=311.127*sine(time)
  if(Math.abs(v)<.05)v=0
  draw(Math.sign(v))
+ trackPath(Math.sign(v))
  const current=$('board').querySelector('.current')
  if(current)current.style.strokeDashoffset=-time*27
  const t=time.toFixed(2)
@@ -189,7 +200,7 @@ $('flip').onclick=()=>{pause();reversed=!reversed;const a=$('pinA'),b=$('pinB');
 function configure(flip=false,autoplay=true){
  const a=$('pinA').value,b=$('pinB').value
  polarity=a&&b&&a!==b?(a==='L'?1:-1):0
- if(!flip){time=0;reversed=false;running=autoplay && !!polarity}
+ if(!flip){lastSign=0;clearFlash();time=0;reversed=false;running=autoplay && !!polarity}
  $('tip').textContent=polarity?'红色为火线，蓝色为零线':a&&b?'两端不能同为'+(a==='L'?'火线':'零线')+'，请重新选择':'一端选火线，另一端选零线'
  $('tip').classList.toggle('invalid',!!(a&&b&&!polarity))
  for(const pin of ['A','B']){

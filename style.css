@@ -133,3 +133,16 @@ figcaption{font-weight:700;font-size:19px}
 
 #ticks small{font-size:12px}
 @media(max-width:900px){#ticks small{font-size:11px}.instant{flex-wrap:wrap}.instant #readTime{margin-left:auto}}
+
+#board{color:#ff8000}
+#board.switched{animation:bridge-switch 520ms ease-in-out 3;color:#ff8000}
+#board.switched .conducting{stroke-width:5}
+#board.switched .conducting + path{fill:currentColor}
+#board.switched .conducting + path + text{fill:#bc1722}
+@keyframes bridge-switch{
+ 0%,38%{color:#ed001e}
+ 65%,100%{color:#ff8000}
+}
+@media(prefers-reduced-motion:reduce){
+ #board.switched{animation:none;color:#db1730}
+}
