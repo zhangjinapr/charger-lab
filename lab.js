@@ -130,18 +130,22 @@ for(let x=0;x<=20;x+=5)$('ticks').innerHTML+='<button onclick="jump('+x+')">'+x+
 $('play').onclick=()=>{running=!running;playback()}
 $('speed').onclick=()=>{speed=speed===1?2:speed===2?.5:1;$('speed').textContent=speed===1?'慢放':speed===2?'快放':'极慢'}
 $('flip').onclick=()=>{pause();reversed=!reversed;const a=$('pinA'),b=$('pinB');[a.value,b.value]=[b.value,a.value];configure(true);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('board').querySelector('image').animate([{scale:'1 -1'},{scale:'1 1'}],350)}
-function configure(flip=false){
+function configure(flip=false,autoplay=true){
  const a=$('pinA').value,b=$('pinB').value
  polarity=a&&b&&a!==b?(a==='L'?1:-1):0
- if(!flip){time=0;reversed=false;running=!!polarity}
+ if(!flip){time=0;reversed=false;running=autoplay && !!polarity}
  $('tip').textContent=polarity?'红色为火线，蓝色为零线':a&&b?'两端不能同为'+(a==='L'?'火线':'零线')+'，请重新选择':'一端选火线，另一端选零线'
  $('tip').classList.toggle('invalid',!!(a&&b&&!polarity))
  for(let id of ['pinA','pinB'])$(id).dataset.wire=$(id).value
  all('#flip,#play,#speed,#time,#ticks button,button[onclick^="jump"]').forEach(b=>b.disabled=!polarity)
  charts();playback();update()
 }
-$('pinA').onchange=$('pinB').onchange=()=>configure()
-$('reset').onclick=()=>{$('pinA').value=$('pinB').value='';speed=1;$('speed').textContent='慢放';configure()}
+$('pinA').onchange=$('pinB').onchange=({target})=>{
+ const other=$(target.id==='pinA'?'pinB':'pinA')
+ other.value=target.value==='L'?'N':'L'
+ configure()
+}
+$('reset').onclick=()=>{$('pinA').value='L';$('pinB').value='N';speed=1;$('speed').textContent='慢放';configure(false,false)}
 narrow.onchange=update
 function frame(now){if(running){time=(time+Math.min(now-last,60)*speed/600)%20;update()}last=now;requestAnimationFrame(frame)}
 page(0);$('reset').click();requestAnimationFrame(frame)

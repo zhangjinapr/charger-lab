@@ -8,9 +8,9 @@
 <div class="tools"><button onclick="manual()"><svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6"/></svg>原文档</button><button id="full"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg><span>全屏</span></button></div></div></header>
 <main>
 <section>
-<div class="heading"><div><h1>插头反过来，为什么还能充电？</h1><p>先设置 A、B 两端，再翻转插头比较电流路径。</p></div>
+<div class="heading"><div><h1>插头反过来，为什么还能充电？</h1><p>点击播放或更改任一端，另一端会自动匹配。</p></div>
 <button class="primary" id="flip"><svg viewBox="0 0 24 24"><path d="M3 10A9 9 0 0 1 20 8M20 3V8H15M21 14A9 9 0 0 1 4 16M4 21V16H9"/></svg>翻转插头</button></div>
-<div class="lab"><div class="wiring"><label>A 端 <select autocomplete="off" id="pinA"><option value="">请选择</option><option value="L">火线 L</option><option value="N">零线 N</option></select></label><label>B 端 <select autocomplete="off" id="pinB"><option value="">请选择</option><option value="L">火线 L</option><option value="N">零线 N</option></select></label><span id="tip" role="status"></span><span id="clock"></span></div>
+<div class="lab"><div class="wiring"><label>A 端 <select autocomplete="off" id="pinA"><option value="L" selected>火线 L</option><option value="N">零线 N</option></select></label><label>B 端 <select autocomplete="off" id="pinB"><option value="L">火线 L</option><option value="N" selected>零线 N</option></select></label><span id="tip" role="status"></span><span id="clock"></span></div>
 <svg id="board" role="img" aria-label="两脚插头连接四只二极管组成的全波整流桥，橙色箭头表示传统电流方向"></svg>
 <div class="transport"><div class="pair"><button id="play"></button><button id="speed">慢放</button></div>
 <div class="track"><input id="time" type="range" min="0" max="20" step="0.01" value="0" aria-label="时间 t（毫秒）"><div id="ticks"></div></div>
@@ -40,7 +40,7 @@
 </aside><footer><div>仅限网页模拟。只讨论允许双向插入的对称两脚插头。请勿改动带极性的插头、接地脚或拆机接触市电。</div><div>Power Integrations · DER-267 Rev. 1.1 · 图 2 与第 4 节　<a href="der267.pdf" download>下载原文 PDF</a></div></footer>
 </main>
 <dialog><div class="row"><b>DER-267 · 原文档</b><a id="open" target="_blank" rel="noopener">新窗口打开</a><a href="der267.pdf" download>下载 PDF</a><button onclick="this.closest('dialog').close()">关闭</button></div><div class="row reader"><button id="back">上一页</button><select id="num" aria-label="页码"></select><button id="forward">下一页</button><button id="less" aria-label="缩小">−</button><button id="fit">适宽</button><button id="more" aria-label="放大">＋</button><button onclick="showDoc(7)">电路图</button></div><div id="paper"><img id="sheet" alt="原文页面"></div></dialog>
-<script src="lab.js?v=2"></script><script src="lesson.js?v=2"></script></body></html>
+<script src="lab.js?v=3"></script><script src="lesson.js?v=2"></script></body></html>
 
 
 
