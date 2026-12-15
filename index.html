@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>电路实验室 · 充电器为什么能反插？</title>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <link rel="icon" href="data:,"><body><header><div class="bar">
 <strong><svg viewBox="0 0 40 40"><path d="M5 21H12L16 10L23 30L28 17L30 21H35"/></svg>电路实验室</strong><a class="author-link" href="#author">交流与支持</a>
 <a class="repo-link" href="https://github.com/zhangjinapr/charger-lab" target="_blank" rel="noopener noreferrer" title="在新标签页打开 GitHub 仓库">github.com/zhangjinapr/charger-lab<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-3M11 3h6v6M17 3l-9 9"/></svg></a>
@@ -11,7 +11,31 @@
 <div class="heading"><div><h1>插头反过来，为什么还能充电？</h1><p>拖动任一图中的虚线，松手时会吸附到附近的峰值或过零点。</p></div>
 </div>
 <div class="lab"><div class="wiring"><label>A 端 <select autocomplete="off" id="pinA"><option value="L" selected>火线 L</option><option value="N">零线 N</option></select></label><label>B 端 <select autocomplete="off" id="pinB"><option value="L">火线 L</option><option value="N" selected>零线 N</option></select></label><span id="tip" role="status"></span><span id="clock"></span></div>
-<svg id="board" role="img" aria-label="两脚插头连接四只二极管组成的全波整流桥，橙色箭头表示传统电流方向"></svg>
+<div class="diagram"><svg id="board" role="img" aria-label="两脚插头连接四只二极管组成的全波整流桥，橙色箭头表示传统电流方向"></svg>
+<button id="load" aria-controls="inside" aria-expanded="false" aria-label="等效负载，展开工作原理">
+<svg viewBox="0 0 128 148" aria-hidden="true">
+<rect x="1.5" y="1.5" width="125" height="145" rx="14" fill="#f4f8ff" stroke="#3862b9" stroke-width="2.5"/>
+<rect x="44" y="11" width="40" height="64" rx="7" fill="#fff" stroke="#102a59" stroke-width="3"/>
+<path d="M58 16h12M59 69h10" stroke="#102a59" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="52" y="27" width="24" height="34" rx="4" fill="#d4f5e8"/>
+<rect id="charge" x="52" y="39" width="24" height="22" rx="3" fill="#0caa78"/>
+<path d="M67 30L55 46H63L61 57L74 41H66Z" fill="white" stroke="#047653" stroke-width="1"/>
+<text x="64" y="101" fill="#102a59" font-size="22" font-weight="700" text-anchor="middle">等效负载</text>
+<text id="loadAction" x="55" y="130" fill="#0649f9" font-size="18" text-anchor="middle">展开</text>
+<path class="chevron" d="M81 119l6 6 6-6" fill="none" stroke="#0649f9" stroke-width="2.5" stroke-linecap="round"/>
+</svg></button></div>
+<div id="inside" hidden>
+<h2>整流桥之后，手机怎样得到 5 V？</h2>
+<p>从整流桥看，后面的充电器电路和手机合起来就是图中的“等效负载”。图标里的手机表示最终用电设备。手机接在隔离后的低压输出端。</p>
+<ol class="stages">
+<li><b>高压侧 · 滤波与开关</b>整流桥把两个半周变成同一极性。C1、C4 储存电荷，在波峰之间供电。U1 高频通断，让 T1 初级反复储能。</li>
+<li><b>隔离 · 反激变换</b>开关闭合时磁场储能，断开时能量传给次级。初级与次级之间没有导线直连，能量通过磁场传递。</li>
+<li><b>低压侧 · 整流与稳压</b>D1 让次级电流单向流动，C8、C9 等元件平滑输出。U1 根据反馈调节供能，使这款充电器在额定负载下输出约 5 V 直流电。</li>
+<li><b>手机端 · 电池管理</b>手机内部电路为系统供电，并根据电池电压和温度调节充电电流。图标仅示意能量流向，电量变化不代表实际充电速度。</li>
+</ol>
+<p><b>为什么过零时手机仍能工作？</b> 图中的电流按理想整流桥接电阻的模型演示，橙色曲线表示滤波前的电压。实际电路中，整流桥通常只在波峰附近给电容补充电荷。过零时，电容储存的能量可以继续给后级供电。</p>
+<div class="row"><button onclick="manual(7)">对照原理图 · 第 7 页</button><button onclick="document.getElementById('load').click()">收起说明</button></div>
+</div>
 <div class="transport"><div class="pair"><button id="play"></button></div>
 <div class="track"><input id="time" type="range" min="0" max="20" step="0.01" value="0" aria-label="时间 t（毫秒）"><div id="ticks"></div></div>
 <button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg>重置</button></div>
@@ -30,7 +54,7 @@
 </aside><footer><div>仅限网页模拟。只讨论允许双向插入的对称两脚插头。请勿改动带极性的插头、接地脚或拆机接触市电。</div><div>Power Integrations · DER-267 Rev. 1.1 · 图 2 与第 4 节　<a href="der267.pdf" download>下载原文 PDF</a></div></footer>
 </main>
 <dialog><div class="row"><b>DER-267 · 原文档</b><a id="open" target="_blank" rel="noopener">新窗口打开</a><a href="der267.pdf" download>下载 PDF</a><button onclick="this.closest('dialog').close()">关闭</button></div><div class="row reader"><button id="back">上一页</button><select id="num" aria-label="页码"></select><button id="forward">下一页</button><button id="less" aria-label="缩小">−</button><button id="fit">适宽</button><button id="more" aria-label="放大">＋</button><button onclick="showDoc(7)">电路图</button></div><div id="paper" tabindex="0" aria-label="原文共 41 页，可上下连续滚动阅读"><div id="sheet"></div></div></dialog>
-<script src="lab.js?v=16"></script></body></html>
+<script src="lab.js?v=18"></script></body></html>
 
 
 

@@ -94,13 +94,11 @@ function draw(sign){
  ${label(50,136,'A',22,color('A'))}${label(50,199,'B',22,color('B'))}</g>`
  const wires=m?['M839 -107C922 -107 916 -8 822 -8H617Q564 -8 564 43V160H595','M839 -87C935 -87 920 -20 920 0V105Q920 160 845 160']:['M380 148C490 148 502 102 565 149Q580 160 595 160','M380 171C475 171 502 205 550 193Q580 184 615 184H744Q800 184 845 160']
  const red=color('A'),blu=color('B')
- const stem=sign?arrow(862,35,0)+arrow(1000,81,90)+arrow(1000,242,90)+arrow(930,285,180):''
+ const stem=sign?arrow(862,35,0)+arrow(1000,61,90)+arrow(1000,259,90)+arrow(930,285,180):''
  board.innerHTML=`<g font-family="Arial,Microsoft YaHei,sans-serif" font-weight="600">
  <g transform="${m?'translate(-533 186)':''}">
  ${line(wires[0],red,6)}${line(wires[1],blu,6)}
  ${line('M720 35H1000V285H720',c,4)}${stem}
- <rect x="987" y="125" width="26" height="70" fill="white" stroke="${ink}" stroke-width="3"/>
- ${label(1032,167,'R',22)}
  ${diode(657.5,97.5,-45,'D3',pos,62,-62)}
  ${diode(782.5,97.5,-135,'D2',neg,-62,-62)}
  ${diode(657.5,222.5,-135,'D5',neg,-62,-62)}
@@ -234,6 +232,17 @@ function trackPath(sign){
   warnedAt=target
   pulse('approaching')
  }
+}
+$('load').onclick=()=>{
+ const expanded=$('inside').hidden
+ $('inside').hidden=!expanded
+ $('load').setAttribute('aria-expanded',String(expanded))
+ $('load').setAttribute('aria-label','等效负载，'+(expanded?'收起':'展开')+'工作原理')
+ $('loadAction').textContent=expanded?'收起':'展开'
+ if(expanded)pause()
+ $('load').focus({preventScroll:true})
+ if(expanded)$('inside').scrollIntoView({block:'nearest'})
+ else $('load').scrollIntoView({block:'nearest'})
 }
 function update(){
  let v=311.127*sine(time)
