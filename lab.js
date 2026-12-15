@@ -83,33 +83,38 @@ function diode(x,y,a,id,on,dx,dy){
 let previous=''
 const color=id=>$('pin'+id).value==='L'?'#df3644':$('pin'+id).value==='N'?'#1662eb':'#939fb2'
 function draw(sign){
- const m=narrow.matches,key=[sign,m,$('pinA').value,$('pinB').value].join()
+ const m=diagram.dataset.view==='circuit'||narrow.matches,key=[sign,m,$('pinA').value,$('pinB').value].join()
  if(key===previous)return
  previous=key
  const pos=sign>0,neg=sign<0,c=sign?orange:'#737e93'
  const board=$('board')
- board.setAttribute('viewBox',m?'0 0 540 506':'0 0 1170 320')
- const plug=`<g transform="${m?'translate(43 -24) scale(.69)':''}">
- <image href="plug.webp" x="38" y="52" width="420" height="210" style="filter:drop-shadow(0px 9px 9px #233d6126)"/>
- ${label(50,136,'A',22,color('A'))}${label(50,199,'B',22,color('B'))}</g>`
- const wires=m?['M839 -107C922 -107 916 -8 822 -8H617Q564 -8 564 43V160H595','M839 -87C935 -87 920 -20 920 0V105Q920 160 845 160']:['M380 148C490 148 502 102 565 149Q580 160 595 160','M380 171C475 171 502 205 550 193Q580 184 615 184H744Q800 184 845 160']
+ board.setAttribute('viewBox',m?'380 -50 740 420':'200 -50 980 420')
+ $('pinTop').setAttribute('fill',color('A'))
+ $('pinBottom').setAttribute('fill',color('B'))
+ const wires=['M400 89H445C515 89 518 160 595 160','M400 229H468Q515 229 556 203Q580 184 615 184H744Q800 184 845 160']
  const red=color('A'),blu=color('B')
  const stem=sign?arrow(862,35,0)+arrow(1000,61,90)+arrow(1000,259,90)+arrow(930,285,180):''
  board.innerHTML=`<g font-family="Arial,Microsoft YaHei,sans-serif" font-weight="600">
- <g transform="${m?'translate(-533 186)':''}">
+ ${diagram.dataset.view==='cut'?(m?'<rect x="383" y="-45" width="734" height="410" rx="34" fill="#f6faff" stroke="#bacbe2" stroke-width="3"/>':'<clipPath id="case-edge"><rect x="235" y="-35" width="877" height="390" rx="8"/></clipPath><image clip-path="url(#case-edge)" href="adapter.webp" x="235" y="-35" width="1170" height="390" style="filter:drop-shadow(0px 4px 6px #17325426)"/>'):''}
+ <g>
  ${line(wires[0],red,6)}${line(wires[1],blu,6)}
  ${line('M720 35H1000V285H720',c,4)}${stem}
  ${diode(657.5,97.5,-45,'D3',pos,62,-62)}
  ${diode(782.5,97.5,-135,'D2',neg,-62,-62)}
  ${diode(657.5,222.5,-135,'D5',neg,-62,-62)}
  ${diode(782.5,222.5,-45,'D4',pos,62,-62)}
- ${m?line('M920 28V42','white',12)+line('M920 18V55',blu,6):line('M611 184H627','white',12)+line('M604 184H636',blu,6)}
+ ${line('M611 184H627','white',12)+line('M604 184H636',blu,6)}
  ${sign?'<path class="current" d="'+(pos?'M595 160':'M845 160')+'L720 35H1000V285H720L'+(pos?'845':'595')+' 160" fill="none" stroke="#c65400" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 24"/>':''}
  ${sign?wires.map((d,i)=>`<path class="wireDots" data-pin="${i?'B':'A'}" data-direction="${i?-sign:sign}" d="${d}" stroke="white" stroke-width="4" stroke-dasharray="0.6 24.4" stroke-linecap="round" fill="none"/>`).join(''):''}
  ${dot(595,160)}${dot(845,160)}${dot(720,35)}${dot(720,285)}
  ${label(m?586:585,138,'A',22,color('A'))}${label(862,149,'B',22,color('B'))}${label(720,24,'⊕',26)}${label(720,313,'⊖',26)}
- </g>${plug}
- <text id="watermark" x="${m?447:474}" y="${m?52:276}" text-anchor="middle" font-size="${m?25:28}" font-weight="700" letter-spacing="3" fill="#385988" opacity=".36" pointer-events="none">张专注物理</text></g>`
+ ${label(m?718:516,m?-10:41,'桥式整流电路',m?26:22,'#183762')}
+ ${m?label(436,76,'A',24,red)+label(436,261,'B',24,blu):label(219,98,'A',24,red)+label(219,237,'B',24,blu)}
+ <g class="terminals">${dot(400,89,red,7)}${dot(400,229,blu,7)}</g>
+ ${line('M1064 160H1106','#1662eb',4)}
+ <path d="M1109 160l-12 -8v16Z" fill="#1662eb"/>
+ </g>
+ <text id="watermark" x="510" y="310" text-anchor="middle" font-size="25" font-weight="700" letter-spacing="3" fill="#385988" opacity=".42" pointer-events="none">张专注物理</text></g>`
 
  // Use each wire's actual tangent so the arrows follow curved leads on mobile too.
  const bridge=board.querySelector('.current')
@@ -119,7 +124,7 @@ function draw(sign){
    const forward=lead.dataset.direction==='1'
    const len=lead.getTotalLength()
    lead.dataset.offset=forward?len:-(length+len-0.6)
-   const fraction=m?(lead.dataset.pin==='A'?.77:.64):(lead.dataset.pin==='A'?.60:.68)
+   const fraction=lead.dataset.pin==='A'?.54:.68
    const a=lead.getPointAtLength(len*fraction),b=lead.getPointAtLength(len*fraction+1)
    const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+(forward?0:180)
    lead.insertAdjacentHTML('afterend',`<path transform="translate(${a.x} ${a.y}) rotate(${angle})" d="M10 0L-7 -8V8Z" stroke="white" stroke-width="1" fill="${color(lead.dataset.pin)}"/>`)
@@ -233,11 +238,25 @@ function trackPath(sign){
   pulse('approaching')
  }
 }
+const diagram=document.querySelector('.diagram')
+function setView(mode){
+ diagram.dataset.view=mode
+ previous=''
+ update()
+ for(const b of all('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
+ if(mode==='outer'){
+  $('inside').hidden=true
+  $('load').setAttribute('aria-expanded','false')
+  $('load').setAttribute('aria-label','后级电路，展开工作原理')
+  $('loadAction').textContent='展开'
+ }
+}
+all('[data-mode]').forEach(b=>b.onclick=()=>setView(b.dataset.mode))
 $('load').onclick=()=>{
  const expanded=$('inside').hidden
  $('inside').hidden=!expanded
  $('load').setAttribute('aria-expanded',String(expanded))
- $('load').setAttribute('aria-label','等效负载，'+(expanded?'收起':'展开')+'工作原理')
+ $('load').setAttribute('aria-label','后级电路，'+(expanded?'收起':'展开')+'工作原理')
  $('loadAction').textContent=expanded?'收起':'展开'
  if(expanded)pause()
  $('load').focus({preventScroll:true})
@@ -328,6 +347,7 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 $('reset').click();requestAnimationFrame(frame)
+
 
 
 
