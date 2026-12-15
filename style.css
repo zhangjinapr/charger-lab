@@ -143,3 +143,11 @@ figcaption{font-weight:700;font-size:19px}
 @media(prefers-reduced-motion:reduce){
  #board:is(.approaching,.switched){animation:none;color:var(--pulse)}
 }
+
+.repo-link{display:inline-flex;align-items:center;gap:6px;margin-right:24px;font:600 14px/1.5 Arial,sans-serif;text-underline-offset:3px}
+.repo-link svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.repo-link:hover{color:#002b9c}
+@media(max-width:900px){
+ .bar{height:auto;flex-wrap:wrap;padding:8px 0}
+ .repo-link{order:5;width:100%;justify-content:center;margin:5px 0 0;font-size:13px}
+}
