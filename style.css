@@ -135,14 +135,19 @@ figcaption{font-weight:700;font-size:19px}
 @media(max-width:900px){#ticks small{font-size:11px}.instant{flex-wrap:wrap}.instant #readTime{margin-left:auto}}
 
 #board{color:#ff8000}
-#board.switched{animation:bridge-switch 520ms ease-in-out 3;color:#ff8000}
-#board.switched .conducting{stroke-width:5}
-#board.switched .conducting + path{fill:currentColor}
-#board.switched .conducting + path + text{fill:#bc1722}
+#board.switched{--pulse:#ed001e;--caption:#bc1722;animation:bridge-switch 420ms ease-in-out 3}
+#board.approaching{--pulse:#009448;--caption:#007536;animation:bridge-before 420ms ease-in-out 3}
+#board:is(.approaching,.switched) .conducting{stroke-width:5}
+#board:is(.approaching,.switched) .conducting + path{fill:currentColor}
+#board:is(.approaching,.switched) .conducting + path + text{fill:var(--caption)}
 @keyframes bridge-switch{
- 0%,38%{color:#ed001e}
- 65%,100%{color:#ff8000}
+ 0%,38%{color:var(--pulse)}
+ 70%,100%{color:#ff8000}
+}
+@keyframes bridge-before{
+ 0%,38%{color:var(--pulse)}
+ 70%,100%{color:#ff8000}
 }
 @media(prefers-reduced-motion:reduce){
- #board.switched{animation:none;color:#db1730}
+ #board:is(.approaching,.switched){animation:none;color:var(--pulse)}
 }

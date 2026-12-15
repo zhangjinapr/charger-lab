@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)]
-let time=0, polarity=0, reversed=false, running=false, speed=1, last=0
+let time=0, polarity=0, reversed=false, running=false, last=0
 const narrow=matchMedia('(max-width:760px)'), blue='#0649f9', orange='#ff8000', ink='#071333'
 function page(i){
  all('section').forEach((s,j)=>s.hidden=j!==i)
@@ -135,22 +135,44 @@ function charts(){
  }
 }
 // Remember the last conducting pair even when the cursor lands exactly on zero.
-let lastSign=0, flashTimer=0
+let lastSign=0, flashTimer=0, previousTime=0, warnedAt=null
 function clearFlash(){
  clearTimeout(flashTimer)
- $('board').classList.remove('switched')
+ $('board').classList.remove('switched','approaching')
+}
+function pulse(kind){
+ clearFlash()
+ $('board').classList.add(kind)
+ flashTimer=setTimeout(clearFlash,1350)
 }
 function trackPath(sign){
- if(!sign){clearFlash();return}
- if(lastSign && lastSign!==sign){
-  const board=$('board')
-  // Reuse the pulse during rapid scrubbing instead of stacking animations.
-  if(!board.classList.contains('switched')){
-   board.classList.add('switched')
-   flashTimer=setTimeout(clearFlash,1560)
-  }
+ const before=previousTime
+ previousTime=time
+ if(!sign){
+  clearFlash()
+  warnedAt=null
+  return
  }
+ const changed=lastSign && sign!==lastSign
  lastSign=sign
+ if(changed){
+  warnedAt=null
+  pulse('switched')
+  return
+ }
+ if(time===before)return
+ // Predict the next zero along the direction of playback or manual dragging.
+ const dir=running?1:Math.sign(time-before)
+ const target=10*(dir>0?Math.ceil(time/10):Math.floor(time/10))
+ const distance=Math.abs(target-time)
+ const lead=running?1.16:2.2
+ if(distance>lead){
+  if($('board').classList.contains('approaching'))clearFlash()
+  warnedAt=null
+ }else if(warnedAt!==target){
+  warnedAt=target
+  pulse('approaching')
+ }
 }
 function update(){
  let v=311.127*sine(time)
@@ -195,12 +217,11 @@ for(const x of points){
  $('ticks').append(btn)
 }
 $('play').onclick=()=>{running=!running;playback()}
-$('speed').onclick=()=>{speed=speed===1?2:speed===2?.5:1;$('speed').textContent=speed===1?'慢放':speed===2?'快放':'极慢'}
 $('flip').onclick=()=>{pause();reversed=!reversed;const a=$('pinA'),b=$('pinB');[a.value,b.value]=[b.value,a.value];configure(true);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('board').querySelector('image').animate([{scale:'1 -1'},{scale:'1 1'}],350)}
 function configure(flip=false,autoplay=true){
  const a=$('pinA').value,b=$('pinB').value
  polarity=a&&b&&a!==b?(a==='L'?1:-1):0
- if(!flip){lastSign=0;clearFlash();time=0;reversed=false;running=autoplay && !!polarity}
+ if(!flip){lastSign=0;previousTime=0;warnedAt=null;clearFlash();time=0;reversed=false;running=autoplay && !!polarity}
  $('tip').textContent=polarity?'红色为火线，蓝色为零线':a&&b?'两端不能同为'+(a==='L'?'火线':'零线')+'，请重新选择':'一端选火线，另一端选零线'
  $('tip').classList.toggle('invalid',!!(a&&b&&!polarity))
  for(const pin of ['A','B']){
@@ -208,7 +229,7 @@ function configure(flip=false,autoplay=true){
   select.dataset.wire=select.value
   select.closest('label').style.color=color(pin)
  }
- all('#flip,#play,#speed,#time,#ticks button,button[onclick^="jump"]').forEach(b=>b.disabled=!polarity)
+ all('#flip,#play,#time,#ticks button,button[onclick^="jump"]').forEach(b=>b.disabled=!polarity)
  for(const btn of $('ticks').children)btn.lastChild.textContent=pointName(+btn.dataset.t)+(+btn.dataset.t%10===0?'·最小':'·最大')
  charts();playback();update()
 }
@@ -217,12 +238,12 @@ $('pinA').onchange=$('pinB').onchange=({target})=>{
  other.value=target.value==='L'?'N':'L'
  configure()
 }
-$('reset').onclick=()=>{$('pinA').value='L';$('pinB').value='N';speed=1;$('speed').textContent='慢放';configure(false,false)}
+$('reset').onclick=()=>{$('pinA').value='L';$('pinB').value='N';configure(false,false)}
 narrow.onchange=update
 let fraction=0
 function frame(now){
  if(running){
-  const next=time+fraction+Math.min(now-last,60)*speed/600
+  const next=time+fraction+Math.min(now-last,60)/1200
   const rounded=Math.round(next*100)/100
   fraction=next-rounded
   time=rounded>=20?0:rounded
@@ -232,6 +253,7 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 page(0);$('reset').click();requestAnimationFrame(frame)
+
 
 
 
