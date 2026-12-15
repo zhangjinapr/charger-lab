@@ -14,21 +14,69 @@ $('full').onclick=async()=>{
 }
 if(!document.fullscreenEnabled)$('full').hidden=true
 document.onfullscreenchange=()=>$('full').querySelector('span').textContent=document.fullscreenElement?'退出':'全屏'
+const paper=$('paper'),sheet=$('sheet'),reader=document.querySelector('dialog')
+const pageCount=41
 let docPage=1,zoom=1
-for(let i=1;i<=41;i++) $('num').add(new Option(i+' / 41',i))
-function showDoc(n){
- docPage=Number(n);$('num').value=n
- $('sheet').src='pages/'+n+'.jpg';$('sheet').alt='DER-267 第 '+n+' 页'
- $('open').href='der267.pdf#page='+n
- $('back').disabled=n==1;$('forward').disabled=n==41
- $('paper').scrollTo(0,0)
+for(let n=1;n<=pageCount;n++)$('num').add(new Option(n+' / '+pageCount,n))
+function prepareDocument(){
+ if(sheet.childElementCount)return
+ for(let n=1;n<=pageCount;n++){
+  const frame=document.createElement('div'),img=new Image(),caption=document.createElement('small')
+  frame.className='docpage'
+  img.width=1530;img.height=1980
+  img.alt='DER-267 第 '+n+' 页'
+  img.loading='lazy';img.decoding='async'
+  caption.textContent='第 '+n+' 页 / 共 41 页'
+  img.onerror=()=>{
+   if(frame.querySelector('button'))return
+   const retry=document.createElement('button')
+   retry.textContent='第 '+n+' 页加载失败，点击重试'
+   retry.onclick=()=>{retry.remove();img.src='pages/'+n+'.jpg?retry='+Date.now()}
+   frame.append(retry)
+  }
+  img.src='pages/'+n+'.jpg'
+  frame.append(img,caption)
+  sheet.append(frame)
+ }
 }
-function manual(n=docPage){pause();document.querySelector('dialog').showModal();showDoc(n)}
+function setPageNumber(n){
+ docPage=n;$('num').value=n
+ $('open').href='der267.pdf#page='+n
+ $('back').disabled=n===1;$('forward').disabled=n===pageCount
+}
+function syncPage(){
+ if(!reader.open||!sheet.firstChild)return
+ const stride=sheet.firstChild.getBoundingClientRect().height+14
+ const y=paper.scrollTop+Math.min(paper.clientHeight*.35,stride*.48)
+ const last=paper.scrollTop+paper.clientHeight>=paper.scrollHeight-2
+ const n=last?pageCount:Math.min(pageCount,Math.floor(y/stride)+1)
+ if(n!==docPage)setPageNumber(n)
+}
+paper.addEventListener('scroll',syncPage,{passive:true})
+function showDoc(n){
+ n=Math.max(1,Math.min(pageCount,Number(n)))
+ const frame=sheet.children[n-1]
+ frame.firstChild.loading='eager'
+ setPageNumber(n)
+ paper.scrollTo(0,frame.offsetTop)
+}
+function manual(n=docPage){
+ pause();prepareDocument();reader.showModal()
+ showDoc(n);paper.focus({preventScroll:true})
+}
 $('num').onchange=e=>showDoc(e.target.value)
 $('back').onclick=()=>showDoc(docPage-1)
 $('forward').onclick=()=>showDoc(docPage+1)
-function scale(z){zoom=Math.max(1,Math.min(5,z));$('sheet').style.width=zoom*100+'%';$('less').disabled=zoom===1;$('more').disabled=zoom===5}
+function scale(z){
+ const frame=sheet.children[docPage-1]
+ const ratio=frame?(paper.scrollTop-frame.offsetTop)/frame.offsetHeight:0
+ const center=(paper.scrollLeft+paper.clientWidth/2)/Math.max(1,sheet.offsetWidth)
+ zoom=Math.max(1,Math.min(5,z));sheet.style.width=zoom*100+'%'
+ $('less').disabled=zoom===1;$('more').disabled=zoom===5
+ if(frame)paper.scrollTo(center*sheet.offsetWidth-paper.clientWidth/2,frame.offsetTop+ratio*frame.offsetHeight)
+}
 $('less').onclick=()=>scale(zoom-.5);$('more').onclick=()=>scale(zoom+.5);$('fit').onclick=()=>scale(1);scale(1)
+window.addEventListener('resize',()=>{if(reader.open)showDoc(docPage)})
 const label=(x,y,t,size=22,c=ink)=>`<text x="${x}" y="${y}" font-size="${size}" fill="${c}" text-anchor="middle">${t}</text>`
 const line=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
 const dot=(x,y,c=ink,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
@@ -72,14 +120,35 @@ function draw(sign){
  ${diode(782.5,222.5,-45,'D4',pos,62,-62)}
  ${m?line('M920 28V42','white',12)+line('M920 18V55',blu,6):line('M611 184H627','white',12)+line('M604 184H636',blu,6)}
  ${sign?'<path class="current" d="'+(pos?'M595 160':'M845 160')+'L720 35H1000V285H720L'+(pos?'845':'595')+' 160" fill="none" stroke="#c65400" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 24"/>':''}
+ ${sign?wires.map((d,i)=>`<path class="wireDots" data-pin="${i?'B':'A'}" data-direction="${i?-sign:sign}" d="${d}" stroke="white" stroke-width="4" stroke-dasharray="0.6 24.4" stroke-linecap="round" fill="none"/>`).join(''):''}
  ${dot(595,160)}${dot(845,160)}${dot(720,35)}${dot(720,285)}
  ${label(m?586:585,138,'A',22,color('A'))}${label(862,149,'B',22,color('B'))}${label(720,24,'⊕',26)}${label(720,313,'⊖',26)}
  </g>${plug}</g>`
+
+ // Use each wire's actual tangent so the arrows follow curved leads on mobile too.
+ const bridge=board.querySelector('.current')
+ if(bridge){
+  const length=bridge.getTotalLength()
+  for(const lead of board.querySelectorAll('.wireDots')){
+   const forward=lead.dataset.direction==='1'
+   const len=lead.getTotalLength()
+   lead.dataset.offset=forward?len:-(length+len-0.6)
+   const fraction=m?(lead.dataset.pin==='A'?.77:.64):(lead.dataset.pin==='A'?.60:.68)
+   const a=lead.getPointAtLength(len*fraction),b=lead.getPointAtLength(len*fraction+1)
+   const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+(forward?0:180)
+   lead.insertAdjacentHTML('afterend',`<path transform="translate(${a.x} ${a.y}) rotate(${angle})" d="M10 0L-7 -8V8Z" stroke="white" stroke-width="1" fill="${color(lead.dataset.pin)}"/>`)
+  }
+ }
 
 }
 function sine(t){return Math.sin(t*Math.PI/10)*polarity}
 function yAt(t,j){return j?122-104*Math.abs(sine(t)):70-52*sine(t)}
 const points=[0,5,10,15,20]
+function snapTime(e){
+ if(e.shiftKey)return
+ const target=Math.round(time/5)*5
+ if(Math.abs(time-target)<=0.35001)jump(target)
+}
 function pointName(t){
  if(t%10===0)return '过零'
  return sine(t)>0?'正峰':'负峰'
@@ -106,7 +175,11 @@ function bindCursor(svg,j){
  svg.onpointermove=e=>{
   if(e.isPrimary && svg.hasPointerCapture(e.pointerId))seek(e)
  }
- svg.onpointerup=e=>{if(svg.hasPointerCapture(e.pointerId))svg.releasePointerCapture(e.pointerId)}
+ svg.onpointerup=e=>{
+  if(!svg.hasPointerCapture(e.pointerId))return
+  svg.releasePointerCapture(e.pointerId)
+  snapTime(e)
+ }
  svg.onkeydown=e=>{
   const dir={ArrowLeft:-1,ArrowRight:1,ArrowUp:1,ArrowDown:-1}[e.key]
   if(!dir&&!['Home','End'].includes(e.key))return
@@ -180,7 +253,12 @@ function update(){
  draw(Math.sign(v))
  trackPath(Math.sign(v))
  const current=$('board').querySelector('.current')
- if(current)current.style.strokeDashoffset=-time*27
+ if(current){
+  current.style.strokeDashoffset=-time*27
+  for(const lead of $('board').querySelectorAll('.wireDots')){
+   lead.style.strokeDashoffset=Number(lead.dataset.offset)-time*27*Number(lead.dataset.direction)
+  }
+ }
  const t=time.toFixed(2)
  $('readTime').textContent='t = '+t+' ms'
  const name=points.includes(time)?pointName(time)+' · |U| 最大 · ':''
@@ -209,6 +287,7 @@ function playback(){
 function pause(){running=false;playback()}
 function jump(x){if(!polarity)return;if(running)pause();time=x;update()}
 $('time').oninput=e=>jump(+e.target.value)
+$('time').onpointerup=e=>{if(!running)snapTime(e)}
 for(const x of points){
  const btn=document.createElement('button')
  btn.dataset.t=x
@@ -253,6 +332,7 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 page(0);$('reset').click();requestAnimationFrame(frame)
+
 
 
 

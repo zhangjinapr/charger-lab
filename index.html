@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>电路实验室 · 充电器为什么能反插？</title>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <link rel="icon" href="data:,"><body><header><div class="bar">
 <strong><svg viewBox="0 0 40 40"><path d="M5 21H12L16 10L23 30L28 17L30 21H35"/></svg>电路实验室</strong><a class="author-link" href="#author">交流与支持</a>
 <nav><button>反插实验</button><button>充电全过程</button><button>随堂测验</button></nav>
 <div class="tools"><button onclick="manual()"><svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6"/></svg>原文档</button><button id="full"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg><span>全屏</span></button></div></div></header>
 <main>
 <section>
-<div class="heading"><div><h1>插头反过来，为什么还能充电？</h1><p>两张图的虚线都能连续拖动。点选正峰、负峰或过零点，比较电压大小。</p></div>
+<div class="heading"><div><h1>插头反过来，为什么还能充电？</h1><p>拖动任一图中的虚线，松手时会吸附到附近的峰值或过零点。</p></div>
 <button class="primary" id="flip"><svg viewBox="0 0 24 24"><path d="M3 10A9 9 0 0 1 20 8M20 3V8H15M21 14A9 9 0 0 1 4 16M4 21V16H9"/></svg>翻转插头</button></div>
 <div class="lab"><div class="wiring"><label>A 端 <select autocomplete="off" id="pinA"><option value="L" selected>火线 L</option><option value="N">零线 N</option></select></label><label>B 端 <select autocomplete="off" id="pinB"><option value="L">火线 L</option><option value="N" selected>零线 N</option></select></label><span id="tip" role="status"></span><span id="clock"></span></div>
 <svg id="board" role="img" aria-label="两脚插头连接四只二极管组成的全波整流桥，橙色箭头表示传统电流方向"></svg>
@@ -32,8 +32,8 @@
 <p>点击图片查看大图，或保存后用微信扫一扫从相册识别。谢谢你支持我继续制作物理课件！</p>
 </aside><footer><div>仅限网页模拟。只讨论允许双向插入的对称两脚插头。请勿改动带极性的插头、接地脚或拆机接触市电。</div><div>Power Integrations · DER-267 Rev. 1.1 · 图 2 与第 4 节　<a href="der267.pdf" download>下载原文 PDF</a></div></footer>
 </main>
-<dialog><div class="row"><b>DER-267 · 原文档</b><a id="open" target="_blank" rel="noopener">新窗口打开</a><a href="der267.pdf" download>下载 PDF</a><button onclick="this.closest('dialog').close()">关闭</button></div><div class="row reader"><button id="back">上一页</button><select id="num" aria-label="页码"></select><button id="forward">下一页</button><button id="less" aria-label="缩小">−</button><button id="fit">适宽</button><button id="more" aria-label="放大">＋</button><button onclick="showDoc(7)">电路图</button></div><div id="paper"><img id="sheet" alt="原文页面"></div></dialog>
-<script src="lab.js?v=9"></script><script src="lesson.js?v=2"></script></body></html>
+<dialog><div class="row"><b>DER-267 · 原文档</b><a id="open" target="_blank" rel="noopener">新窗口打开</a><a href="der267.pdf" download>下载 PDF</a><button onclick="this.closest('dialog').close()">关闭</button></div><div class="row reader"><button id="back">上一页</button><select id="num" aria-label="页码"></select><button id="forward">下一页</button><button id="less" aria-label="缩小">−</button><button id="fit">适宽</button><button id="more" aria-label="放大">＋</button><button onclick="showDoc(7)">电路图</button></div><div id="paper" tabindex="0" aria-label="原文共 41 页，可上下连续滚动阅读"><div id="sheet"></div></div></dialog>
+<script src="lab.js?v=12"></script><script src="lesson.js?v=2"></script></body></html>
 
 
 

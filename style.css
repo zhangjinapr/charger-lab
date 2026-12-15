@@ -55,8 +55,15 @@ dialog::backdrop{background:#03133099}
 dialog b{margin-right:auto}
 dialog .row{margin:6px 0}
 .reader{justify-content:center}
-#paper{overflow:auto;background:#dce6f3;flex:1}
-#sheet{display:block;margin:auto;width:100%}
+#paper{overflow:auto;background:#e1e9f4;flex:1;min-height:0;position:relative;overscroll-behavior:contain;overflow-anchor:none}
+#sheet{display:flex;flex-direction:column;gap:14px}
+.docpage{width:100%;position:relative;background:white;box-shadow:0 1px 5px #17254c33;flex:none}
+.docpage img{display:block;width:100%;height:auto;aspect-ratio:17/22}
+.docpage small{display:block;text-align:center;background:#f6f9fd;line-height:26px;color:#40577d;font-size:13px}
+.docpage button{position:absolute;top:30%;left:50%;transform:translateX(-50%)}
+#paper:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+dialog .row{flex:none}
+#sheet{width:100%}
 body:has(dialog[open]){overflow:hidden}
 #lesson svg{max-width:780px;margin:15px auto}
 #lesson input{max-width:600px;margin:15px 0}
