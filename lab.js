@@ -14,10 +14,10 @@ function manual(){
  reader.querySelector('.guide').scrollTop=0
 }
 all('[data-profile]').forEach(btn=>btn.onclick=()=>{
- const fast=btn.dataset.profile==='fast'
+ const {profile,amps}=btn.dataset
  for(const option of all('[data-profile]'))option.setAttribute('aria-pressed',String(option===btn))
- $('outputLabel').textContent=fast?'5–11 V 直流':'5 V 直流'
- $('rating').textContent=fast?'5–11 V ⎓ 4.1 A · 最高 45 W':'5 V ⎓ 3 A · 15 W'
+ $('outputLabel').textContent=profile+' V 直流'
+ $('rating').textContent=profile+' V × '+amps+' A · 最高 '+(profile*amps)+' W'
 })
 const label=(x,y,t,size=22,c=ink)=>`<text x="${x}" y="${y}" font-size="${size}" fill="${c}" text-anchor="middle">${t}</text>`
 const line=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`

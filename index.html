@@ -12,7 +12,7 @@
 </div>
 <div class="lab"><div class="wiring"><label>A 端 <select autocomplete="off" id="pinA"><option value="L" selected>火线 L</option><option value="N">零线 N</option></select></label><label>B 端 <select autocomplete="off" id="pinB"><option value="L">火线 L</option><option value="N" selected>零线 N</option></select></label><span id="tip" role="status"></span><span id="clock"></span></div>
 <div class="views"><div role="group" aria-label="充电头视图"><button data-mode="outer">外观</button><button data-mode="cut" aria-pressed="true">透视</button><button data-mode="circuit">电路</button></div><button class="photo" onclick="manual()">45 W 参考资料 · 2025</button></div>
-<div class="profile"><span>小米 MDY-17-EE</span><div role="group" aria-label="铭牌输出模式"><button data-profile="normal" aria-pressed="false">普通</button><button data-profile="fast" aria-pressed="true">快充</button></div><span id="rating">5–11 V ⎓ 4.1 A · 最高 45 W</span></div>
+<div class="profile"><span>TI PMP41131</span><div role="group" aria-label="USB PD 输出电压"><button data-profile="5" data-amps="3" aria-pressed="false">5 V</button><button data-profile="9" data-amps="3" aria-pressed="false">9 V</button><button data-profile="15" data-amps="3" aria-pressed="true">15 V</button><button data-profile="20" data-amps="2.25" aria-pressed="false">20 V</button></div><span id="rating">15 V × 3 A · 最高 45 W</span></div>
 <div class="diagram" data-view="cut">
 <svg class="product" viewBox="0 0 1200 310" role="img" aria-label="白色双脚 USB 充电头通过低压充电线连接手机，外观示意">
 <defs>
@@ -33,7 +33,7 @@
 <text x="858" y="241" text-anchor="middle" font-size="32" fill="white">充电中</text>
 <path d="M798 272h120" stroke="#d8ecf5" stroke-width="5" stroke-linecap="round"/>
 <g fill="#213a61" font-weight="600" text-anchor="middle" font-size="31">
-<text x="171" y="71">小米充电头</text><text id="outputLabel" x="412" y="121">5–11 V 直流</text>
+<text x="171" y="71">充电头示意</text><text id="outputLabel" x="412" y="121">15 V 直流</text>
 <text x="167" y="258">交流输入</text>
 <text id="pinTop" x="43" y="145">A</text><text id="pinBottom" x="43" y="188">B</text>
 </g>
@@ -54,10 +54,10 @@
 <text id="loadAction" x="55" y="130" fill="#0649f9" font-size="18" text-anchor="middle">展开</text>
 <path class="chevron" d="M81 119l6 6 6-6" fill="none" stroke="#0649f9" stroke-width="2.5" stroke-linecap="round"/>
 </svg></button></div></div>
-<div class="modelnote">外观和铭牌以小米 45 W 充电器为例。内部为理想整流模型，未核实该型号的实际电路。</div>
+<div class="modelnote">输出档位取自德州仪器 PMP41131。图中展示理想整流桥，外壳仅作示意。</div>
 <div id="inside" hidden>
 <h2>整流桥之后，手机怎样得到低压直流电？</h2>
-<p>下面用 TI 的 45 W 参考设计 PMP41131 说明后级原理。小米铭牌上的 45 W 是快充输出上限，实际功率取决于设备、线缆和充电状态。从整流桥看，后面的充电器电路和手机合起来就是整流桥的等效负载。图标里的手机表示最终用电设备。手机接在隔离后的低压输出端。</p>
+<p>下面用 TI 的 45 W 参考设计 PMP41131 说明后级原理。手机与充电器通过 USB PD 协商输出档位，实际功率还取决于手机的用电需求。从整流桥看，后面的充电器电路和手机合起来就是整流桥的等效负载。图标里的手机表示最终用电设备。手机接在隔离后的低压输出端。</p>
 <ol class="stages">
 <li><b>高压侧 · 滤波与开关</b>整流桥把两个半周变成同一极性。滤波电容储存电荷，在波峰之间供电。U8 内的功率开关高速通断，让 T1 初级反复储能。</li>
 <li><b>隔离 · 反激变换</b>开关闭合时磁场储能，断开时能量传给次级。初级与次级之间没有导线直连，能量通过磁场传递。</li>
@@ -87,10 +87,8 @@
 <dialog aria-labelledby="docTitle">
 <div class="row"><b id="docTitle">45 W 充电器 · 资料与导读</b><button onclick="this.closest('dialog').close()">关闭</button></div>
 <div class="guide">
-<h2>从小米充电头的铭牌读起</h2>
-<p>小米 MDY-17-EE 的输入为 100–240 V 交流，50/60 Hz，1.1 A。普通输出为 5 V ⎓ 3 A，对应 15 W。快充标注为 5–11 V ⎓ 4.1 A，最高 45 W。切换普通与快充时，观察哪一侧的电压发生变化。</p>
-<h2>对照德州仪器的 45 W 设计</h2>
-<p>TI 于 2025 年 6 月发布 PMP41131 氮化镓反激式 USB PD 参考设计。它与上面的小米充电器额定功率相同，输出档位和内部元件不能直接套用。</p>
+<h2>德州仪器 PMP41131 · 45 W 参考设计</h2>
+<p>TI 于 2025 年 6 月发布 PMP41131 氮化镓反激式 USB PD 参考设计。先在原理图第 1 页找到整流桥 D1，再对照课件中展开的四只二极管。</p>
 <div class="sources">
 <a href="https://www.ti.com/lit/pdf/TIDME57" target="_blank" rel="noopener">原理图 PDF · 4 页</a>
 <a href="https://www.ti.com/lit/pdf/TIDT422" target="_blank" rel="noopener">测试报告 PDF · 22 页</a>
@@ -106,7 +104,7 @@
 </ol>
 <a href="https://www.ti.com/tool/PMP41131" target="_blank" rel="noopener">查看 PMP41131 官方项目页</a>
 </div></dialog>
-<script src="lab.js?v=20"></script></body></html>
+<script src="lab.js?v=21"></script></body></html>
 
 
 
