@@ -40,6 +40,7 @@ function diode(x,y,a,id,on,dx,dy){
  (on?arrow(x+dx*0.69,y+dy*0.69,a):'')+label(x-dx*.13+(x<720?-31:31),y+(y<160?-19:34),id,21,on?'#b95400':ink)
 }
 let previous=''
+const color=id=>$('pin'+id).value==='L'?'#df3644':$('pin'+id).value==='N'?'#1662eb':'#939fb2'
 function draw(sign){
  const m=narrow.matches,key=[sign,reversed,m,$('pinA').value,$('pinB').value].join()
  if(key===previous)return
@@ -51,13 +52,12 @@ function draw(sign){
  <image href="plug.webp" x="38" y="52" width="420" height="210" style="filter:drop-shadow(0px 9px 9px #233d6126);transform-origin:240px 160px;transform:scaleY(${reversed?-1:1})"/>
  <rect x="183" y="261" width="112" height="36" rx="18" fill="#cee1ff"/>
  ${label(239,286,!polarity?'待设置':reversed?'反插':'正插',22)}
- ${label(50,136,reversed?'B':'A',22)}${label(50,199,reversed?'A':'B',22)}</g>`
+ ${label(50,136,reversed?'B':'A',22,color(reversed?'B':'A'))}${label(50,199,reversed?'A':'B',22,color(reversed?'A':'B'))}</g>`
  const wires=m?['M839 -107C922 -107 916 -8 822 -8H617Q564 -8 564 43V160H595','M839 -87C935 -87 920 -20 920 0V105Q920 160 845 160']:['M380 148C490 148 502 102 565 149Q580 160 595 160','M380 171C475 171 502 205 550 193Q580 184 615 184H744Q800 184 845 160']
  if(reversed){
   wires[0]=wires[0].replace('M380 148','M380 171').replace('M839 -107','M839 -87')
   wires[1]=wires[1].replace('M380 171','M380 148').replace('M839 -87','M839 -107')
  }
- const color=id=>$('pin'+id).value==='L'?'#df3644':$('pin'+id).value==='N'?'#1662eb':'#939fb2'
  const red=color('A'),blu=color('B')
  const stem=sign?arrow(862,35,0)+arrow(1000,81,90)+arrow(1000,242,90)+arrow(930,285,180):''
  board.innerHTML=`<g font-family="Arial,Microsoft YaHei,sans-serif" font-weight="600">
@@ -73,7 +73,7 @@ function draw(sign){
  ${m?line('M920 28V42','white',12)+line('M920 18V55',blu,6):line('M611 184H627','white',12)+line('M604 184H636',blu,6)}
  ${sign?'<path class="current" d="'+(pos?'M595 160':'M845 160')+'L720 35H1000V285H720L'+(pos?'845':'595')+' 160" fill="none" stroke="#c65400" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 24"/>':''}
  ${dot(595,160)}${dot(845,160)}${dot(720,35)}${dot(720,285)}
- ${label(m?586:585,138,'A')}${label(862,149,'B')}${label(720,24,'⊕',26)}${label(720,313,'⊖',26)}
+ ${label(m?586:585,138,'A',22,color('A'))}${label(862,149,'B',22,color('B'))}${label(720,24,'⊕',26)}${label(720,313,'⊖',26)}
  </g>${plug}</g>`
  if(!polarity){
   $('state').textContent='先给 A、B 两端选择不同的接线'
@@ -136,7 +136,11 @@ function configure(flip=false,autoplay=true){
  if(!flip){time=0;reversed=false;running=autoplay && !!polarity}
  $('tip').textContent=polarity?'红色为火线，蓝色为零线':a&&b?'两端不能同为'+(a==='L'?'火线':'零线')+'，请重新选择':'一端选火线，另一端选零线'
  $('tip').classList.toggle('invalid',!!(a&&b&&!polarity))
- for(let id of ['pinA','pinB'])$(id).dataset.wire=$(id).value
+ for(const pin of ['A','B']){
+  const select=$('pin'+pin)
+  select.dataset.wire=select.value
+  select.closest('label').style.color=color(pin)
+ }
  all('#flip,#play,#speed,#time,#ticks button,button[onclick^="jump"]').forEach(b=>b.disabled=!polarity)
  charts();playback();update()
 }
