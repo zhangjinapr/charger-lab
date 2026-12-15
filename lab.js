@@ -114,7 +114,8 @@ function draw(sign){
  ${sign?wires.map((d,i)=>`<path class="wireDots" data-pin="${i?'B':'A'}" data-direction="${i?-sign:sign}" d="${d}" stroke="white" stroke-width="4" stroke-dasharray="0.6 24.4" stroke-linecap="round" fill="none"/>`).join(''):''}
  ${dot(595,160)}${dot(845,160)}${dot(720,35)}${dot(720,285)}
  ${label(m?586:585,138,'A',22,color('A'))}${label(862,149,'B',22,color('B'))}${label(720,24,'⊕',26)}${label(720,313,'⊖',26)}
- </g>${plug}</g>`
+ </g>${plug}
+ <text id="watermark" x="${m?447:474}" y="${m?52:276}" text-anchor="middle" font-size="${m?25:28}" font-weight="700" letter-spacing="3" fill="#385988" opacity=".36" pointer-events="none">张专注物理</text></g>`
 
  // Use each wire's actual tangent so the arrows follow curved leads on mobile too.
  const bridge=board.querySelector('.current')
