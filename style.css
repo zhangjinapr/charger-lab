@@ -102,3 +102,20 @@ figcaption{font-weight:700;font-size:19px}
 @media(max-width:1100px){.bar{position:static}nav{position:static;transform:none;gap:10px}.author-link{margin:0 5px}}
 @media(max-width:760px){.author-link{font-size:12px}.tools button{padding:5px}.tools svg{display:none}figure img{height:auto}}
 @media(max-width:350px){.author-link{order:4;margin:auto}}
+.wiring{display:flex;align-items:center;gap:20px;padding:12px 2%;margin-top:10px;background:#f7faff;border:1px solid var(--line);border-radius:12px;flex-wrap:wrap}
+.wiring label{font-weight:700;white-space:nowrap}
+.wiring select{margin-left:5px;background:white;border:1px solid var(--line);padding:6px 10px}
+[data-wire="L"],#tip.invalid{color:#ba2836}
+[data-wire="N"]{color:#0649f9}
+.wiring option{color:var(--ink)}
+#tip{color:#48566f;font-size:14px}
+#clock{margin-left:auto;font:600 16px Consolas,monospace}
+#ticks button{white-space:nowrap}
+.current{display:none}
+.moving .current{display:block;animation:flow .55s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-25}}
+@media(prefers-reduced-motion:reduce){.moving .current{display:none}}
+@media(max-width:900px){.wiring{gap:8px;justify-content:space-between;font-size:14px}.wiring select{padding:5px;margin:0}#tip{font-size:12px}#clock{font-size:13px}#ticks button{font-size:12px}.track{margin-inline:12px}}
+@media(max-width:600px){.wiring label{width:47%}.wiring select{width:70%}}
+@media(max-width:370px){.wiring select{width:65%}}
+#ticks button{width:48px;margin:0 -24px;height:24px}

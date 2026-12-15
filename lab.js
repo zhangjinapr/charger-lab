@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)]
-let phase=90, reversed=false, running=!matchMedia('(prefers-reduced-motion: reduce)').matches, speed=1, last=0
+let time=0, polarity=0, reversed=false, running=false, speed=1, last=0
 const narrow=matchMedia('(max-width:760px)'), blue='#0649f9', orange='#ff8000', ink='#071333'
 function page(i){
  all('section').forEach((s,j)=>s.hidden=j!==i)
@@ -41,7 +41,7 @@ function diode(x,y,a,id,on,dx,dy){
 }
 let previous=''
 function draw(sign){
- const m=narrow.matches,key=[sign,reversed,m].join()
+ const m=narrow.matches,key=[sign,reversed,m,$('pinA').value,$('pinB').value].join()
  if(key===previous)return
  previous=key
  const pos=sign>0,neg=sign<0,c=sign?orange:'#737e93'
@@ -50,14 +50,15 @@ function draw(sign){
  const plug=`<g transform="${m?'translate(43 -24) scale(.69)':''}">
  <image href="plug.webp" x="38" y="52" width="420" height="210" style="filter:drop-shadow(0px 9px 9px #233d6126);transform-origin:240px 160px;transform:scaleY(${reversed?-1:1})"/>
  <rect x="183" y="261" width="112" height="36" rx="18" fill="#cee1ff"/>
- ${label(239,286,reversed?'反插':'正插',22)}
+ ${label(239,286,!polarity?'待设置':reversed?'反插':'正插',22)}
  ${label(50,136,reversed?'B':'A',22)}${label(50,199,reversed?'A':'B',22)}</g>`
  const wires=m?['M839 -107C922 -107 916 -8 822 -8H617Q564 -8 564 43V160H595','M839 -87C935 -87 920 -20 920 0V105Q920 160 845 160']:['M380 148C490 148 502 102 565 149Q580 160 595 160','M380 171C475 171 502 205 550 193Q580 184 615 184H744Q800 184 845 160']
  if(reversed){
   wires[0]=wires[0].replace('M380 148','M380 171').replace('M839 -107','M839 -87')
   wires[1]=wires[1].replace('M380 171','M380 148').replace('M839 -87','M839 -107')
  }
- const red=reversed?'#1662eb':'#ec3b44',blu=reversed?'#ec3b44':'#1662eb'
+ const color=id=>$('pin'+id).value==='L'?'#df3644':$('pin'+id).value==='N'?'#1662eb':'#939fb2'
+ const red=color('A'),blu=color('B')
  const stem=sign?arrow(862,35,0)+arrow(1000,81,90)+arrow(1000,242,90)+arrow(930,285,180):''
  board.innerHTML=`<g font-family="Arial,Microsoft YaHei,sans-serif" font-weight="600">
  <g transform="${m?'translate(-533 186)':''}">
@@ -70,53 +71,79 @@ function draw(sign){
  ${diode(657.5,222.5,-135,'D5',neg,-62,-62)}
  ${diode(782.5,222.5,-45,'D4',pos,62,-62)}
  ${m?line('M920 28V42','white',12)+line('M920 18V55',blu,6):line('M611 184H627','white',12)+line('M604 184H636',blu,6)}
+ ${sign?'<path class="current" d="'+(pos?'M595 160':'M845 160')+'L720 35H1000V285H720L'+(pos?'845':'595')+' 160" fill="none" stroke="#c65400" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 24"/>':''}
  ${dot(595,160)}${dot(845,160)}${dot(720,35)}${dot(720,285)}
  ${label(m?586:585,138,'A')}${label(862,149,'B')}${label(720,24,'⊕',26)}${label(720,313,'⊖',26)}
  </g>${plug}</g>`
+ if(!polarity){
+  $('state').textContent='先给 A、B 两端选择不同的接线'
+  $('route').textContent='一端接火线 L，另一端接零线 N。设置完成后自动慢放，橙色箭头表示电流方向。'
+  $('reason').textContent='预测一下，在同一时刻翻转插头，电阻 R 中的电流会反向吗？'
+  return
+ }
  $('state').textContent=sign?(pos?'A 比 B 电位高，D3 和 D4 导通':'B 比 A 电位高，D2 和 D5 导通'):'过零点，A 和 B 电位相等'
  $('route').textContent=sign?(pos?'A → D3 → 正极 → 电阻 R → 负极 → D4 → B':'B → D2 → 正极 → 电阻 R → 负极 → D5 → A'):'输入和输出都为 0 V，电阻中暂时没有电流。'
- $('reason').textContent=(reversed?'反插后，A、B 对调。':'正插时，上方插脚接 A，下方插脚接 B。')+'红、蓝线区分两个插孔，橙色箭头表示电流。试着在同一相位翻转插头，比较两张图的读数。'
+ $('reason').textContent='红线代表火线 L，蓝线代表零线 N。橙色箭头表示电流方向。在同一时刻翻转插头，比较两张图的读数。'
 }
-function sine(t){return Math.sin(t*Math.PI/180)*(reversed?-1:1)}
+function sine(t){return Math.sin(t*Math.PI/10)*polarity}
 function yAt(t,j){return j?122-104*Math.abs(sine(t)):70-52*sine(t)}
 function charts(){
  for(let j=0;j<2;j++){
  let svg=$('wave'+j),c=j?orange:blue
  svg.setAttribute('viewBox','0 0 520 170')
  let s=''
- for(let x=0;x<=360;x+=90)s+=line('M'+(65+x*1.2)+' 18v104','#c7d2e5',1)+label(65+x*1.2,144,x+'°',15)
+ for(let x=0;x<=20;x+=5)s+=line('M'+(65+x*21.6)+' 18v104','#c7d2e5',1)+label(65+x*21.6,144,x,15)
  for(let y of j?[18,122]:[18,70,122])s+=line('M65 '+y+'H497','#c7d2e5',1)+label(40,y+5,y===18?'311':y===70||j?'0':'−311',15)
  let path=''
- for(let x=0;x<=360;x+=2)path+=(x?'L':'M')+(65+x*1.2)+' '+yAt(x,j)
- svg.innerHTML=s+label(13,75,'V',14)+label(281,165,'相位 θ',14)+line(path,c,3)+`<g id="cursor${j}"><path d="M0 18V122" stroke="${c}" stroke-dasharray="4 4"/><circle r="6" fill="${c}" stroke="white" stroke-width="2"/></g>`
- svg.style.cursor='crosshair'
- svg.onclick=e=>{let r=svg.getBoundingClientRect();jump(Math.max(0,Math.min(360,Math.round(((e.clientX-r.left)/r.width*520-65)/1.2))))}
+ for(let x=0;x<=20;x+=0.125)path+=(x?'L':'M')+(65+x*21.6)+' '+yAt(x,j)
+ svg.innerHTML=s+label(13,75,'V',14)+label(281,165,'时间 t (ms)',14)+(polarity?line(path,c,3):'')+`<g id="cursor${j}"><path d="M0 18V122" stroke="${c}" stroke-dasharray="4 4"/><circle r="6" fill="${c}" stroke="white" stroke-width="2"/></g>`
+ svg.style.cursor=polarity?'crosshair':'default'
+ svg.onclick=e=>{let r=svg.getBoundingClientRect();jump(Math.max(0,Math.min(20,Math.round(((e.clientX-r.left)/r.width*520-65)/21.6*100)/100)))}
  }
 }
 function update(){
- let v=311.127*sine(phase)
+ let v=311.127*sine(time)
  if(Math.abs(v)<.05)v=0
  draw(Math.sign(v))
- $('phase').value=phase
+ $('time').value=time
+ $('clock').textContent='t = '+time.toFixed(2)+' ms'
+ if(!polarity){
+  $('vin').value=$('vout').value='— V'
+  for(let j=0;j<2;j++)$('cursor'+j).style.display='none'
+  return
+ }
+ for(let j=0;j<2;j++)$('cursor'+j).style.display=''
  $('vin').value=v.toFixed(1)+' V';$('vout').value=Math.abs(v).toFixed(1)+' V'
  for(let j=0;j<2;j++){
- let g=$('cursor'+j);g.setAttribute('transform','translate('+(65+1.2*phase)+' 0)');g.lastChild.setAttribute('cy',yAt(phase,j))
+ let g=$('cursor'+j);g.setAttribute('transform','translate('+(65+21.6*time)+' 0)');g.lastChild.setAttribute('cy',yAt(time,j))
  }
 }
 function playback(){
+ $('board').classList.toggle('moving',running)
  $('play').innerHTML='<svg viewBox="0 0 24 24"><path d="'+(running?'M5 3h5v18H5zM14 3h5v18h-5z':'M6 3L21 12L6 21Z')+'"/></svg>'
  $('play').ariaLabel=running?'暂停':'播放'
 }
 function pause(){running=false;playback()}
-function jump(x){pause();phase=x;update()}
-$('phase').oninput=e=>jump(+e.target.value)
-for(let x=0;x<=360;x+=90)$('ticks').innerHTML+='<button onclick="jump('+x+')">'+x+'°</button>'
+function jump(x){if(!polarity)return;pause();time=x;update()}
+$('time').oninput=e=>jump(+e.target.value)
+for(let x=0;x<=20;x+=5)$('ticks').innerHTML+='<button onclick="jump('+x+')">'+x+' ms</button>'
 $('play').onclick=()=>{running=!running;playback()}
 $('speed').onclick=()=>{speed=speed===1?2:speed===2?.5:1;$('speed').textContent=speed===1?'慢放':speed===2?'快放':'极慢'}
-$('flip').onclick=()=>{pause();reversed=!reversed;charts();update();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('board').querySelector('image').animate([{scale:'1 -1'},{scale:'1 1'}],350)}
-$('reset').onclick=()=>{reversed=false;speed=1;$('speed').textContent='慢放';charts();jump(90)}
+$('flip').onclick=()=>{pause();reversed=!reversed;const a=$('pinA'),b=$('pinB');[a.value,b.value]=[b.value,a.value];configure(true);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('board').querySelector('image').animate([{scale:'1 -1'},{scale:'1 1'}],350)}
+function configure(flip=false){
+ const a=$('pinA').value,b=$('pinB').value
+ polarity=a&&b&&a!==b?(a==='L'?1:-1):0
+ if(!flip){time=0;reversed=false;running=!!polarity}
+ $('tip').textContent=polarity?'红色为火线，蓝色为零线':a&&b?'两端不能同为'+(a==='L'?'火线':'零线')+'，请重新选择':'一端选火线，另一端选零线'
+ $('tip').classList.toggle('invalid',!!(a&&b&&!polarity))
+ for(let id of ['pinA','pinB'])$(id).dataset.wire=$(id).value
+ all('#flip,#play,#speed,#time,#ticks button,button[onclick^="jump"]').forEach(b=>b.disabled=!polarity)
+ charts();playback();update()
+}
+$('pinA').onchange=$('pinB').onchange=()=>configure()
+$('reset').onclick=()=>{$('pinA').value=$('pinB').value='';speed=1;$('speed').textContent='慢放';configure()}
 narrow.onchange=update
-function frame(now){if(running){phase=(phase+Math.min(now-last,60)*.03*speed)%360;update()}last=now;requestAnimationFrame(frame)}
-charts();update();playback();page(0);requestAnimationFrame(frame)
+function frame(now){if(running){time=(time+Math.min(now-last,60)*speed/600)%20;update()}last=now;requestAnimationFrame(frame)}
+page(0);$('reset').click();requestAnimationFrame(frame)
 
 

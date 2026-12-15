@@ -9,7 +9,7 @@ function lesson(i){
  `<p>DER-267 的设计输入范围为 85～265 V 交流。RF1 用于故障保护。PCB-A 上的 D2～D5 组成整流桥，每个半周选择一对二极管，给后面的电容充电。</p>
  <label>改变输入有效值　<b id="ac"></b><input type="range" min="85" max="265" value="220" oninput="peak(this.value)"></label><p id="peak"></p><button onclick="page(0)">回到反插实验</button>`,
  `<p>C1 和 C4 各为 4.7 μF。整流电压升到超过电容电压时，桥给电容补充电荷。整流电压下降时，二极管阻止倒流，电容向后级放电，电压缓慢下降。L1 与两只电容还组成 π 型滤波器，抑制开关噪声。</p>
- <button id="cap" onclick="cap=!cap;filterPlot()"></button><svg id="filter" viewBox="0 0 600 196"></svg><p id="hint"></p>
+ <button id="cap" onclick="cap=!cap;filterPlot()"></button><svg id="filter" viewBox="0 0 600 246"></svg><p id="hint"></p>
  <p>示意模型把两只电容合成 9.4 μF，假设负载电流恒为 20 mA，忽略电感与管压降。蓝线仍在几百伏附近，还需要降压和隔离。</p>`,
  `<p>U1 内部的 MOSFET 是高速开关。直流母线给初级供电，开关反复通断，使 T1 的磁场不断变化。初级和次级之间没有直接的导线连接，能量通过磁场传递。</p>
  <div class="row"><button id="on" onclick="on=true;fly()">开关闭合</button><button id="off" onclick="on=false;fly()">开关断开</button></div>
@@ -31,7 +31,7 @@ function filterPlot(){
  let a='',b='',v=311
  for(let i=0;i<=540;i++){let u=311*Math.abs(Math.cos(i*Math.PI/180));v=Math.max(u,v-.02*.01/180/9.4e-6)
  a+=(i?'L':'M')+(i+36)+' '+(155-u*.41);b+=(i?'L':'M')+(i+36)+' '+(155-v*.41)}
- $('filter').innerHTML=line('M36 14V155H576','#8794ab',1)+line(a,orange,3)+(cap?line(b,blue,4):'')+label(140,185,'整流电压',18,orange)+label(425,185,cap?'滤波后电压':'未接电容',18,blue)+label(17,160,'0',15)+label(16,25,'V',15)
+ $('filter').innerHTML=line('M36 14V155H576','#8794ab',1)+line(a,orange,3)+(cap?line(b,blue,4):'')+label(140,235,'整流电压',18,orange)+label(425,235,cap?'滤波后电压':'未接电容',18,blue)+label(17,160,'0',15)+label(16,25,'V',15)+[0,10,20,30].map(t=>label(36+18*t,177,t,16)).join('')+label(306,204,'时间 t (ms)',17)
  $('cap').textContent=cap?'移除滤波电容':'接入滤波电容'
  $('hint').textContent=cap?'两次补充电荷之间，电容托住电压。蓝线的小幅起伏叫纹波。':'只剩橙色波形，每隔 10 毫秒就跌到零。'
 }
@@ -60,7 +60,7 @@ function power(w){
 }
 lesson(0)
 const questions=[
- ['在 90° 时正插，A 电位较高。保持相位不变，反插后哪两只二极管导通？',['D3 和 D4','D2 和 D5','四只一起导通'],1,'反插后 B 电位较高，电流从 B 经 D2 到正极，经负载和 D5 回到 A。'],
+ ['在 t = 5 ms 时，A 接火线、B 接零线，A 电位较高。保持时间不变，反插后哪两只二极管导通？',['D3 和 D4','D2 和 D5','四只一起导通'],1,'反插后 B 电位较高，电流从 B 经 D2 到正极，经负载和 D5 回到 A。'],
  ['如果输入瞬时电压从 +180 V 变成 −180 V，理想整流桥接电阻时输出是多少？',['−180 V','5 V','+180 V'],2,'输出取输入电压的绝对值，5 V 要等后级变换和稳压后才出现。'],
  ['50 Hz 交流电经过全波整流，每秒出现几个波峰？',['100 个','50 个','25 个'],0,'每个周期的正、负半周各贡献一个波峰。'],
  ['两个整流波峰之间，是什么让母线电压不会迅速跌到零？',['RF1 熔断','C1、C4 放电','四只二极管同时导通'],1,'电容先储存电荷，再向后级放电。'],
