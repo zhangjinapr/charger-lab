@@ -7,69 +7,18 @@ $('full').onclick=async()=>{
 }
 if(!document.fullscreenEnabled)$('full').hidden=true
 document.onfullscreenchange=()=>$('full').querySelector('span').textContent=document.fullscreenElement?'退出':'全屏'
-const paper=$('paper'),sheet=$('sheet'),reader=document.querySelector('dialog')
-const pageCount=41
-let docPage=1,zoom=1
-for(let n=1;n<=pageCount;n++)$('num').add(new Option(n+' / '+pageCount,n))
-function prepareDocument(){
- if(sheet.childElementCount)return
- for(let n=1;n<=pageCount;n++){
-  const frame=document.createElement('div'),img=new Image(),caption=document.createElement('small')
-  frame.className='docpage'
-  img.width=1530;img.height=1980
-  img.alt='DER-267 第 '+n+' 页'
-  img.loading='lazy';img.decoding='async'
-  caption.textContent='第 '+n+' 页 / 共 41 页'
-  img.onerror=()=>{
-   if(frame.querySelector('button'))return
-   const retry=document.createElement('button')
-   retry.textContent='第 '+n+' 页加载失败，点击重试'
-   retry.onclick=()=>{retry.remove();img.src='pages/'+n+'.jpg?retry='+Date.now()}
-   frame.append(retry)
-  }
-  img.src='pages/'+n+'.jpg'
-  frame.append(img,caption)
-  sheet.append(frame)
- }
+function manual(){
+ pause()
+ const reader=document.querySelector('dialog')
+ reader.showModal()
+ reader.querySelector('.guide').scrollTop=0
 }
-function setPageNumber(n){
- docPage=n;$('num').value=n
- $('open').href='der267.pdf#page='+n
- $('back').disabled=n===1;$('forward').disabled=n===pageCount
-}
-function syncPage(){
- if(!reader.open||!sheet.firstChild)return
- const stride=sheet.firstChild.getBoundingClientRect().height+14
- const y=paper.scrollTop+Math.min(paper.clientHeight*.35,stride*.48)
- const last=paper.scrollTop+paper.clientHeight>=paper.scrollHeight-2
- const n=last?pageCount:Math.min(pageCount,Math.floor(y/stride)+1)
- if(n!==docPage)setPageNumber(n)
-}
-paper.addEventListener('scroll',syncPage,{passive:true})
-function showDoc(n){
- n=Math.max(1,Math.min(pageCount,Number(n)))
- const frame=sheet.children[n-1]
- frame.firstChild.loading='eager'
- setPageNumber(n)
- paper.scrollTo(0,frame.offsetTop)
-}
-function manual(n=docPage){
- pause();prepareDocument();reader.showModal()
- showDoc(n);paper.focus({preventScroll:true})
-}
-$('num').onchange=e=>showDoc(e.target.value)
-$('back').onclick=()=>showDoc(docPage-1)
-$('forward').onclick=()=>showDoc(docPage+1)
-function scale(z){
- const frame=sheet.children[docPage-1]
- const ratio=frame?(paper.scrollTop-frame.offsetTop)/frame.offsetHeight:0
- const center=(paper.scrollLeft+paper.clientWidth/2)/Math.max(1,sheet.offsetWidth)
- zoom=Math.max(1,Math.min(5,z));sheet.style.width=zoom*100+'%'
- $('less').disabled=zoom===1;$('more').disabled=zoom===5
- if(frame)paper.scrollTo(center*sheet.offsetWidth-paper.clientWidth/2,frame.offsetTop+ratio*frame.offsetHeight)
-}
-$('less').onclick=()=>scale(zoom-.5);$('more').onclick=()=>scale(zoom+.5);$('fit').onclick=()=>scale(1);scale(1)
-window.addEventListener('resize',()=>{if(reader.open)showDoc(docPage)})
+all('[data-profile]').forEach(btn=>btn.onclick=()=>{
+ const fast=btn.dataset.profile==='fast'
+ for(const option of all('[data-profile]'))option.setAttribute('aria-pressed',String(option===btn))
+ $('outputLabel').textContent=fast?'5–11 V 直流':'5 V 直流'
+ $('rating').textContent=fast?'5–11 V ⎓ 4.1 A · 最高 45 W':'5 V ⎓ 3 A · 15 W'
+})
 const label=(x,y,t,size=22,c=ink)=>`<text x="${x}" y="${y}" font-size="${size}" fill="${c}" text-anchor="middle">${t}</text>`
 const line=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
 const dot=(x,y,c=ink,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`

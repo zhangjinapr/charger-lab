@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>电路实验室 · 充电器为什么能反插？</title>
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 <link rel="icon" href="data:,"><body><header><div class="bar">
 <strong><svg viewBox="0 0 40 40"><path d="M5 21H12L16 10L23 30L28 17L30 21H35"/></svg>电路实验室</strong><a class="author-link" href="#author">交流与支持</a>
 <a class="repo-link" href="https://github.com/zhangjinapr/charger-lab" target="_blank" rel="noopener noreferrer" title="在新标签页打开 GitHub 仓库">github.com/zhangjinapr/charger-lab<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-3M11 3h6v6M17 3l-9 9"/></svg></a>
@@ -11,7 +11,8 @@
 <div class="heading"><div><h1>插头反过来，为什么还能充电？</h1><p>拖动任一图中的虚线，松手时会吸附到附近的峰值或过零点。</p></div>
 </div>
 <div class="lab"><div class="wiring"><label>A 端 <select autocomplete="off" id="pinA"><option value="L" selected>火线 L</option><option value="N">零线 N</option></select></label><label>B 端 <select autocomplete="off" id="pinB"><option value="L">火线 L</option><option value="N" selected>零线 N</option></select></label><span id="tip" role="status"></span><span id="clock"></span></div>
-<div class="views"><div role="group" aria-label="充电头视图"><button data-mode="outer">外观</button><button data-mode="cut" aria-pressed="true">透视</button><button data-mode="circuit">电路</button></div><button class="photo" onclick="manual(4)">查看电路板实拍 · 第 4 页</button></div>
+<div class="views"><div role="group" aria-label="充电头视图"><button data-mode="outer">外观</button><button data-mode="cut" aria-pressed="true">透视</button><button data-mode="circuit">电路</button></div><button class="photo" onclick="manual()">45 W 参考资料 · 2025</button></div>
+<div class="profile"><span>小米 MDY-17-EE</span><div role="group" aria-label="铭牌输出模式"><button data-profile="normal" aria-pressed="false">普通</button><button data-profile="fast" aria-pressed="true">快充</button></div><span id="rating">5–11 V ⎓ 4.1 A · 最高 45 W</span></div>
 <div class="diagram" data-view="cut">
 <svg class="product" viewBox="0 0 1200 310" role="img" aria-label="白色双脚 USB 充电头通过低压充电线连接手机，外观示意">
 <defs>
@@ -32,15 +33,15 @@
 <text x="858" y="241" text-anchor="middle" font-size="32" fill="white">充电中</text>
 <path d="M798 272h120" stroke="#d8ecf5" stroke-width="5" stroke-linecap="round"/>
 <g fill="#213a61" font-weight="600" text-anchor="middle" font-size="31">
-<text x="171" y="71">USB 充电头</text><text x="412" y="121">5 V 直流</text>
+<text x="171" y="71">小米充电头</text><text id="outputLabel" x="412" y="121">5–11 V 直流</text>
 <text x="167" y="258">交流输入</text>
 <text id="pinTop" x="43" y="145">A</text><text id="pinBottom" x="43" y="188">B</text>
 </g>
-<text x="168" y="161" text-anchor="middle" font-size="22" fill="#6a758b">5 W</text>
+<text x="168" y="161" text-anchor="middle" font-size="22" fill="#6a758b">45 W</text>
 <rect class="zoomTarget" x="91" y="92" width="158" height="126" rx="17" fill="#d7eaff" fill-opacity=".2" stroke="#3169cd" stroke-dasharray="8 6" stroke-width="3"/>
 </g>
 </svg>
-<div class="magnify">充电头内部 · 局部放大</div>
+<div class="magnify">桥式整流 · 原理示意</div>
 <div class="schematic"><svg id="board" role="img" aria-label="两脚插头连接四只二极管组成的全波整流桥，橙色箭头表示传统电流方向"></svg>
 <button id="load" aria-controls="inside" aria-expanded="false" aria-label="后级电路，展开工作原理">
 <svg viewBox="0 0 128 148" aria-hidden="true">
@@ -53,18 +54,18 @@
 <text id="loadAction" x="55" y="130" fill="#0649f9" font-size="18" text-anchor="middle">展开</text>
 <path class="chevron" d="M81 119l6 6 6-6" fill="none" stroke="#0649f9" stroke-width="2.5" stroke-linecap="round"/>
 </svg></button></div></div>
-<div class="modelnote">以 5 W 双脚 USB 充电头为例 · 外观与内部布局为示意，电流按理想负载演示</div>
+<div class="modelnote">外观和铭牌以小米 45 W 充电器为例。内部为理想整流模型，未核实该型号的实际电路。</div>
 <div id="inside" hidden>
-<h2>整流桥之后，手机怎样得到 5 V？</h2>
-<p>从整流桥看，后面的充电器电路和手机合起来就是整流桥的等效负载。图标里的手机表示最终用电设备。手机接在隔离后的低压输出端。</p>
+<h2>整流桥之后，手机怎样得到低压直流电？</h2>
+<p>下面用 TI 的 45 W 参考设计 PMP41131 说明后级原理。小米铭牌上的 45 W 是快充输出上限，实际功率取决于设备、线缆和充电状态。从整流桥看，后面的充电器电路和手机合起来就是整流桥的等效负载。图标里的手机表示最终用电设备。手机接在隔离后的低压输出端。</p>
 <ol class="stages">
-<li><b>高压侧 · 滤波与开关</b>整流桥把两个半周变成同一极性。C1、C4 储存电荷，在波峰之间供电。U1 高频通断，让 T1 初级反复储能。</li>
+<li><b>高压侧 · 滤波与开关</b>整流桥把两个半周变成同一极性。滤波电容储存电荷，在波峰之间供电。U8 内的功率开关高速通断，让 T1 初级反复储能。</li>
 <li><b>隔离 · 反激变换</b>开关闭合时磁场储能，断开时能量传给次级。初级与次级之间没有导线直连，能量通过磁场传递。</li>
-<li><b>低压侧 · 整流与稳压</b>D1 让次级电流单向流动，C8、C9 等元件平滑输出。U1 根据反馈调节供能，使这款充电器在额定负载下输出约 5 V 直流电。</li>
+<li><b>低压侧 · 整流与稳压</b>次级用 Q1 实现同步整流，电容平滑输出。控制器根据反馈调节供能。TI 方案支持 5 V、9 V、15 V 和 20 V 输出，这些档位仅适用于该参考设计。</li>
 <li><b>手机端 · 电池管理</b>手机内部电路为系统供电，并根据电池电压和温度调节充电电流。手机上的充电图标仅作示意。</li>
 </ol>
 <p><b>为什么过零时手机仍能工作？</b> 图中的电流按理想整流桥接电阻的模型演示，橙色曲线表示滤波前的电压。实际电路中，整流桥通常只在波峰附近给电容补充电荷。过零时，电容储存的能量可以继续给后级供电。</p>
-<div class="row"><button onclick="manual(7)">对照原理图 · 第 7 页</button><button onclick="document.getElementById('load').click()">收起说明</button></div>
+<div class="row"><button onclick="manual()">对照 TI 原理图</button><button onclick="document.getElementById('load').click()">收起说明</button></div>
 </div>
 <div class="transport"><div class="pair"><button id="play"></button></div>
 <div class="track"><input id="time" type="range" min="0" max="20" step="0.01" value="0" aria-label="时间 t（毫秒）"><div id="ticks"></div></div>
@@ -81,10 +82,32 @@
 <figure><figcaption>微信自愿打赏</figcaption><a href="tip.png" target="_blank" rel="noopener"><img src="tip.png" alt="张专注物理的微信打赏二维码"></a><a href="tip.png" download>保存打赏码</a></figure>
 </div>
 <p>点击图片查看大图，或保存后用微信扫一扫从相册识别。谢谢你支持我继续制作物理课件！</p>
-</aside><footer><div>仅限网页模拟。只讨论允许双向插入的对称两脚插头。请勿改动带极性的插头、接地脚或拆机接触市电。</div><div>Power Integrations · DER-267 Rev. 1.1 · 图 2 与第 4 节　<a href="der267.pdf" download>下载原文 PDF</a></div></footer>
+</aside><footer><div>仅限网页模拟。只讨论允许双向插入的对称两脚插头。请勿改动带极性的插头、接地脚或拆机接触市电。</div><div>Texas Instruments · PMP41131 · 2025 年 6 月　<a href="https://www.ti.com/tool/PMP41131" target="_blank" rel="noopener">官方设计资料</a></div></footer>
 </main>
-<dialog><div class="row"><b>DER-267 · 原文档</b><a id="open" target="_blank" rel="noopener">新窗口打开</a><a href="der267.pdf" download>下载 PDF</a><button onclick="this.closest('dialog').close()">关闭</button></div><div class="row reader"><button id="back">上一页</button><select id="num" aria-label="页码"></select><button id="forward">下一页</button><button id="less" aria-label="缩小">−</button><button id="fit">适宽</button><button id="more" aria-label="放大">＋</button><button onclick="showDoc(7)">电路图</button></div><div id="paper" tabindex="0" aria-label="原文共 41 页，可上下连续滚动阅读"><div id="sheet"></div></div></dialog>
-<script src="lab.js?v=19"></script></body></html>
+<dialog aria-labelledby="docTitle">
+<div class="row"><b id="docTitle">45 W 充电器 · 资料与导读</b><button onclick="this.closest('dialog').close()">关闭</button></div>
+<div class="guide">
+<h2>从小米充电头的铭牌读起</h2>
+<p>小米 MDY-17-EE 的输入为 100–240 V 交流，50/60 Hz，1.1 A。普通输出为 5 V ⎓ 3 A，对应 15 W。快充标注为 5–11 V ⎓ 4.1 A，最高 45 W。切换普通与快充时，观察哪一侧的电压发生变化。</p>
+<h2>对照德州仪器的 45 W 设计</h2>
+<p>TI 于 2025 年 6 月发布 PMP41131 氮化镓反激式 USB PD 参考设计。它与上面的小米充电器额定功率相同，输出档位和内部元件不能直接套用。</p>
+<div class="sources">
+<a href="https://www.ti.com/lit/pdf/TIDME57" target="_blank" rel="noopener">原理图 PDF · 4 页</a>
+<a href="https://www.ti.com/lit/pdf/TIDT422" target="_blank" rel="noopener">测试报告 PDF · 22 页</a>
+<a href="https://www.ti.com/document-viewer/lit/html/TIDT422" target="_blank" rel="noopener">在线阅读测试报告</a>
+</div>
+<p>以上链接在新标签页打开 TI 官网。打开 PDF 后可使用浏览器的下载按钮保存原件。</p>
+<h3>先找整流桥，再看波形</h3>
+<ol>
+<li><b>原理图第 1 页</b>　从左侧交流输入沿线向右找到菱形的 D1。它是整流桥。课件把桥内四个单向通路分别标为 D2～D5，方便追踪电流，这四个编号仅用于演示。</li>
+<li><b>测试报告第 1–2 页</b>　先看电路板的正面、背面和侧面照片。再看表 1-1，比较 15 V × 3 A 和 20 V × 2.25 A，两个组合都能达到 45 W。</li>
+<li><b>测试报告第 9–10 页</b>　观察热成像图，比较不同供电条件下的温度分布。</li>
+<li><b>测试报告第 14、16–18 页</b>　观察输出电压切换和纹波。这里测量的是低压输出端，课件的橙色波形则表示整流桥后、滤波前的理想电压。</li>
+</ol>
+<a href="https://www.ti.com/tool/PMP41131" target="_blank" rel="noopener">查看 PMP41131 官方项目页</a>
+</div></dialog>
+<script src="lab.js?v=20"></script></body></html>
+
 
 
 

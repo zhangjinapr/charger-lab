@@ -49,16 +49,6 @@ dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#03133099}
 dialog b{margin-right:auto}
 dialog .row{margin:6px 0}
-.reader{justify-content:center}
-#paper{overflow:auto;background:#e1e9f4;flex:1;min-height:0;position:relative;overscroll-behavior:contain;overflow-anchor:none}
-#sheet{display:flex;flex-direction:column;gap:14px}
-.docpage{width:100%;position:relative;background:white;box-shadow:0 1px 5px #17254c33;flex:none}
-.docpage img{display:block;width:100%;height:auto;aspect-ratio:17/22}
-.docpage small{display:block;text-align:center;background:#f6f9fd;line-height:26px;color:#40577d;font-size:13px}
-.docpage button{position:absolute;top:30%;left:50%;transform:translateX(-50%)}
-#paper:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
-dialog .row{flex:none}
-#sheet{width:100%}
 body:has(dialog[open]){overflow:hidden}
 @media(max-width:960px){
 strong{font-size:20px}.tools{gap:0}.tools button{font-size:16px}
@@ -200,3 +190,16 @@ figcaption{font-weight:700;font-size:19px}
  #load{left:75.1351%;width:17.2973%}
  .modelnote{font-size:12px}
 }
+
+.profile,.sources,.profile>div{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.profile{justify-content:center;color:#213a61;background:white;margin:7px auto;font-size:15px}
+.profile button{font-size:14px;padding:4px 14px;border-radius:7px}
+.profile button[aria-pressed=true]{background:#0649f9;color:white}
+#rating{font-weight:600;color:#1046b0}
+dialog{height:min(90dvh,850px);width:min(94vw,850px)}
+dialog .row{border-bottom:1px solid #dce5f3;padding-bottom:8px}
+.guide{overflow:auto;padding:4px 14px 24px;overscroll-behavior:contain}
+.guide p,.guide li{margin:10px 0 18px;line-height:1.85}
+.guide ol{padding-left:22px}
+.sources a{padding:9px 13px;background:#e7f0ff;border-radius:9px;font-weight:600}
+@media(max-width:760px){.guide{font-size:15px;padding:6px 9px 22px}.profile{font-size:14px}.profile button{padding:4px 9px}#rating{width:100%;text-align:center}}
