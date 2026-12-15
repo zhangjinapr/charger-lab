@@ -91,8 +91,6 @@ function draw(sign){
  board.setAttribute('viewBox',m?'0 0 540 506':'0 0 1170 320')
  const plug=`<g transform="${m?'translate(43 -24) scale(.69)':''}">
  <image href="plug.webp" x="38" y="52" width="420" height="210" style="filter:drop-shadow(0px 9px 9px #233d6126);transform-origin:240px 160px;transform:scaleY(${reversed?-1:1})"/>
- <rect x="183" y="261" width="112" height="36" rx="18" fill="#cee1ff"/>
- ${label(239,286,!polarity?'待设置':reversed?'反插':'正插',22)}
  ${label(50,136,reversed?'B':'A',22,color(reversed?'B':'A'))}${label(50,199,reversed?'A':'B',22,color(reversed?'A':'B'))}</g>`
  const wires=m?['M839 -107C922 -107 916 -8 822 -8H617Q564 -8 564 43V160H595','M839 -87C935 -87 920 -20 920 0V105Q920 160 845 160']:['M380 148C490 148 502 102 565 149Q580 160 595 160','M380 171C475 171 502 205 550 193Q580 184 615 184H744Q800 184 845 160']
  if(reversed){
