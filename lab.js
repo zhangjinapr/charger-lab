@@ -1,13 +1,6 @@
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)]
 let time=0, polarity=0, reversed=false, running=false, last=0
 const narrow=matchMedia('(max-width:760px)'), blue='#0649f9', orange='#ff8000', ink='#071333'
-function page(i){
- all('section').forEach((s,j)=>s.hidden=j!==i)
- all('nav button').forEach((b,j)=>b.classList.toggle('active',i===j))
- if(i) pause()
- scrollTo(0,0)
-}
-all('nav button').forEach((b,i)=>b.onclick=()=>page(i))
 $('full').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
  catch{alert('当前浏览器不支持网页全屏，可使用浏览器的全屏模式。')}
@@ -331,7 +324,7 @@ function frame(now){
  last=now
  requestAnimationFrame(frame)
 }
-page(0);$('reset').click();requestAnimationFrame(frame)
+$('reset').click();requestAnimationFrame(frame)
 
 
 

@@ -1,10 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>电路实验室 · 充电器为什么能反插？</title>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=13">
 <link rel="icon" href="data:,"><body><header><div class="bar">
 <strong><svg viewBox="0 0 40 40"><path d="M5 21H12L16 10L23 30L28 17L30 21H35"/></svg>电路实验室</strong><a class="author-link" href="#author">交流与支持</a>
-<nav><button>反插实验</button><button>充电全过程</button><button>随堂测验</button></nav>
 <div class="tools"><button onclick="manual()"><svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6"/></svg>原文档</button><button id="full"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg><span>全屏</span></button></div></div></header>
 <main>
 <section>
@@ -19,9 +18,6 @@
 <article><h3>整流后电压 <output id="vout"></output></h3><svg id="wave1"></svg></article></div>
 </div>
 </section>
-<section hidden><div class="heading"><div><h1>从交流电到手机电池</h1><p>沿着能量传递的方向，逐步拆解 DER-267 的工作过程。</p></div></div>
-<div class="box"><div class="row" id="steps"></div><div id="lesson"></div><div class="row"><button id="prev">上一步</button><button class="primary" id="next">下一步</button><button onclick="manual(8)">阅读原文 · 第 8 页</button></div></div></section>
-<section hidden><div class="heading"><div><h1>随堂测验</h1><p>先预测，再用实验验证你的判断。</p></div></div><div class="box" id="quiz"></div></section>
 <aside id="author" class="box">
 <h2>张专注物理 · 交流与支持</h2>
 <p>有想讨论的物理问题，或想给课件提建议？欢迎扫码加我微信。课件免费开放，打赏完全自愿。</p>
@@ -33,7 +29,7 @@
 </aside><footer><div>仅限网页模拟。只讨论允许双向插入的对称两脚插头。请勿改动带极性的插头、接地脚或拆机接触市电。</div><div>Power Integrations · DER-267 Rev. 1.1 · 图 2 与第 4 节　<a href="der267.pdf" download>下载原文 PDF</a></div></footer>
 </main>
 <dialog><div class="row"><b>DER-267 · 原文档</b><a id="open" target="_blank" rel="noopener">新窗口打开</a><a href="der267.pdf" download>下载 PDF</a><button onclick="this.closest('dialog').close()">关闭</button></div><div class="row reader"><button id="back">上一页</button><select id="num" aria-label="页码"></select><button id="forward">下一页</button><button id="less" aria-label="缩小">−</button><button id="fit">适宽</button><button id="more" aria-label="放大">＋</button><button onclick="showDoc(7)">电路图</button></div><div id="paper" tabindex="0" aria-label="原文共 41 页，可上下连续滚动阅读"><div id="sheet"></div></div></dialog>
-<script src="lab.js?v=12"></script><script src="lesson.js?v=2"></script></body></html>
+<script src="lab.js?v=13"></script></body></html>
 
 
 

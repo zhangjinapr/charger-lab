@@ -3,7 +3,7 @@
 body{margin:0;background:#ebf4ff;color:var(--ink);font:16px/1.65 "Microsoft YaHei",sans-serif}
 header{background:white;box-shadow:0 2px 12px #1842780c}
 .bar,main{margin:auto;width:min(95%,1300px)}
-.bar,.tools,nav,strong,.heading,button,.transport,.pair,.row{display:flex;align-items:center}
+.bar,.tools,strong,.heading,button,.transport,.pair,.row{display:flex;align-items:center}
 .bar,.heading,.transport{justify-content:space-between}
 .bar{height:66px;position:relative}
 strong{font-size:24px;gap:10px;font-weight:900}
@@ -13,11 +13,8 @@ button:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:default}
 button svg,strong svg{width:1.25em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 strong svg{background:var(--blue);color:white;width:39px;border-radius:9px;stroke-width:3}
-nav{gap:34px;height:100%;position:absolute;left:50%;transform:translateX(-50%)}
 header button{background:none;border-radius:0;padding:6px;font-size:17px;white-space:nowrap}
-nav button{height:100%;position:relative;font-size:19px}
-nav .active,a,.tools svg,output,b{color:var(--blue)}
-nav .active:after{content:"";position:absolute;bottom:3px;left:0;right:0;height:4px;border-radius:5px;background:var(--blue)}
+a,.tools svg,output,b{color:var(--blue)}
 .tools{gap:14px}
 .heading{margin:26px 1.5% 20px;gap:10px}
 h1,h2,h3,p{margin:0}
@@ -28,7 +25,7 @@ p,footer{color:#48566f}
 .heading .primary{font-size:clamp(18px,1.55vw,23px);padding:12px 27px;gap:14px;border-radius:14px}
 .lab,.box,article,.transport,dialog{background:white;border:1px solid var(--line);border-radius:18px}
 .lab{padding:0 13px 13px;background:radial-gradient(#ccdbee .95px,transparent 1px) 0 0/18px 18px,white;box-shadow:0 8px 30px #15478409;border-color:#a7bcda}
-#board,article svg,#lesson svg{display:block;width:100%}
+#board,article svg{display:block;width:100%}
 .transport,article{border-radius:13px}
 .transport{background:#f8fbff;padding:9px 2.6%;gap:7%}
 .pair{gap:6px}
@@ -47,7 +44,6 @@ output{float:right;font:600 19px/1.7 Consolas,monospace}
 .box p{margin:10px 0 18px;line-height:1.9;font-size:17px}
 .row{gap:10px;flex-wrap:wrap;margin:12px 0}
 h2{font-size:23px;line-height:1.5}
-.row+h2,#lesson h2{margin-top:26px}
 footer{font-size:14px;padding:24px 0;line-height:2}
 dialog{width:min(1100px,96vw);height:94dvh;padding:0 16px;color:inherit}
 dialog[open]{display:flex;flex-direction:column}
@@ -65,20 +61,11 @@ dialog .row{margin:6px 0}
 dialog .row{flex:none}
 #sheet{width:100%}
 body:has(dialog[open]){overflow:hidden}
-#lesson svg{max-width:780px;margin:15px auto}
-#lesson input{max-width:600px;margin:15px 0}
-#quiz button{margin:10px 0;text-align:left}
-.choice{width:100%;justify-content:flex-start}
-#quiz .choice:disabled{opacity:1}
-.good{background:#d3f9ea;color:#09624a}
-.bad{background:#ffe3dc;color:#aa3422}
 @media(max-width:960px){
-nav{position:static;transform:none;gap:12px}
-strong{font-size:20px}.tools{gap:0}.tools button,nav button{font-size:16px}
+strong{font-size:20px}.tools{gap:0}.tools button{font-size:16px}
 .transport{gap:4%}}
 @media(max-width:760px){
-.bar{flex-wrap:wrap;height:auto;padding-top:8px}
-nav{order:3;width:100%;justify-content:center;height:46px}
+.bar{flex-wrap:wrap;height:auto;padding:8px 0}
 strong svg{width:30px}strong{gap:5px;font-size:18px}
 .tools button{font-size:14px}
 .heading{display:grid;grid-template-columns:1fr auto;margin:16px 0 12px}
@@ -96,7 +83,6 @@ h3,output{font-size:16px}
 h2{font-size:19px}.box p{font-size:16px}
 dialog{padding:0 6px;font-size:13px;max-width:98vw}.row{gap:6px}
 dialog button,select{font-size:13px;padding:6px}
-#quiz button{white-space:normal}
 }
 [hidden]{display:none!important}.heading p{text-wrap:pretty}
 .author-link{margin-right:auto;margin-left:16px;text-decoration:none;font-size:14px;font-weight:600}
@@ -106,7 +92,7 @@ figure img{width:100%;height:400px;object-fit:contain;display:block;margin:10px 
 figcaption{font-weight:700;font-size:19px}
 #author{text-align:center;scroll-margin-top:14px}
 #author p:last-child{margin:18px 0 0;font-size:14px}
-@media(max-width:1100px){.bar{position:static}nav{position:static;transform:none;gap:10px}.author-link{margin:0 5px}}
+@media(max-width:1100px){.bar{position:static}.author-link{margin:0 5px}}
 @media(max-width:760px){.author-link{font-size:12px}.tools button{padding:5px}.tools svg{display:none}figure img{height:auto}}
 @media(max-width:350px){.author-link{order:4;margin:auto}}
 .wiring{display:flex;align-items:center;gap:20px;padding:12px 2%;margin-top:10px;background:#f7faff;border:1px solid var(--line);border-radius:12px;flex-wrap:wrap}
