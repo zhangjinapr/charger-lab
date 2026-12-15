@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>电路实验室 · 充电器为什么能反插？</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 <link rel="icon" href="data:,"><body><header><div class="bar">
 <strong><svg viewBox="0 0 40 40"><path d="M5 21H12L16 10L23 30L28 17L30 21H35"/></svg>电路实验室</strong><a class="author-link" href="#author">交流与支持</a>
 <nav><button>反插实验</button><button>充电全过程</button><button>随堂测验</button></nav>
 <div class="tools"><button onclick="manual()"><svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6"/></svg>原文档</button><button id="full"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg><span>全屏</span></button></div></div></header>
 <main>
 <section>
-<div class="heading"><div><h1>插头反过来，为什么还能充电？</h1><p>按住虚线连续拖动，或点选最大值、最小值和过零点。</p></div>
+<div class="heading"><div><h1>插头反过来，为什么还能充电？</h1><p>两张图的虚线都能连续拖动。点选正峰、负峰或过零点，比较电压大小。</p></div>
 <button class="primary" id="flip"><svg viewBox="0 0 24 24"><path d="M3 10A9 9 0 0 1 20 8M20 3V8H15M21 14A9 9 0 0 1 4 16M4 21V16H9"/></svg>翻转插头</button></div>
 <div class="lab"><div class="wiring"><label>A 端 <select autocomplete="off" id="pinA"><option value="L" selected>火线 L</option><option value="N">零线 N</option></select></label><label>B 端 <select autocomplete="off" id="pinB"><option value="L">火线 L</option><option value="N" selected>零线 N</option></select></label><span id="tip" role="status"></span><span id="clock"></span></div>
 <svg id="board" role="img" aria-label="两脚插头连接四只二极管组成的全波整流桥，橙色箭头表示传统电流方向"></svg>
@@ -18,8 +18,8 @@
 <div class="instant"><span id="snapshot"></span><span id="readTime"></span></div><div class="charts"><article><h3>输入电压 U<sub>AB</sub> <output id="vin"></output></h3><svg id="wave0"></svg></article>
 <article><h3>整流后电压 <output id="vout"></output></h3><svg id="wave1"></svg></article></div>
 </div>
-<div class="box"><h2 id="state"></h2><p id="route"></p><p id="reason"></p>
-<div class="row"><button onclick="jump(polarity>0?5:15)">输入最大值</button><button onclick="jump(polarity>0?15:5)">输入最小值</button><button onclick="jump(10)">看过零点</button><button onclick="manual(7)">对照原图 · 第 7 页</button></div>
+<div class="box"><p><b>看电压大小时，取输入电压的绝对值。</b> 正峰为 +311.1 V，负峰为 −311.1 V，两处的电压大小都达到最大值 311.1 V。过零时电压大小最小，为 0 V。正负号表示 A、B 两端的电位高低关系。</p><h2 id="state"></h2><p id="route"></p><p id="reason"></p>
+<div class="row"><button onclick="jump(polarity>0?5:15)">正峰（|U| 最大）</button><button onclick="jump(polarity>0?15:5)">负峰（|U| 最大）</button><button onclick="jump(10)">过零（|U| 最小）</button><button onclick="manual(7)">对照原图 · 第 7 页</button></div>
 <h2>为什么换了两根线，电流还能沿同一方向流过负载？</h2>
 <p>以零线 N 为电位参考，火线 L 的电位随时间正负交替。火线并不总是电位更高的一端。把插座两孔之间的电压想成不断改变方向的推力。以 220 V、50 Hz 交流电为例，20 毫秒完成一个周期，每 10 毫秒两端电位的高低就互换一次。翻转两脚插头，相当于在同一时刻交换 A、B 接到的插孔，电压 U<sub>AB</sub> 就变成原来的相反数。</p>
 <p>二极管像单向阀，沿三角形尖端指向横线的方向导电。上面两只让电流从电位较高的一端进入正极，下面两只让它从负极回到电位较低的一端。看橙色箭头，无论哪一对接力，右侧电阻中的电流都从上往下流。</p>
@@ -40,7 +40,8 @@
 </aside><footer><div>仅限网页模拟。只讨论允许双向插入的对称两脚插头。请勿改动带极性的插头、接地脚或拆机接触市电。</div><div>Power Integrations · DER-267 Rev. 1.1 · 图 2 与第 4 节　<a href="der267.pdf" download>下载原文 PDF</a></div></footer>
 </main>
 <dialog><div class="row"><b>DER-267 · 原文档</b><a id="open" target="_blank" rel="noopener">新窗口打开</a><a href="der267.pdf" download>下载 PDF</a><button onclick="this.closest('dialog').close()">关闭</button></div><div class="row reader"><button id="back">上一页</button><select id="num" aria-label="页码"></select><button id="forward">下一页</button><button id="less" aria-label="缩小">−</button><button id="fit">适宽</button><button id="more" aria-label="放大">＋</button><button onclick="showDoc(7)">电路图</button></div><div id="paper"><img id="sheet" alt="原文页面"></div></dialog>
-<script src="lab.js?v=6"></script><script src="lesson.js?v=2"></script></body></html>
+<script src="lab.js?v=7"></script><script src="lesson.js?v=2"></script></body></html>
+
 
 
 

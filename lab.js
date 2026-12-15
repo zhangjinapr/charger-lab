@@ -89,8 +89,8 @@ function sine(t){return Math.sin(t*Math.PI/10)*polarity}
 function yAt(t,j){return j?122-104*Math.abs(sine(t)):70-52*sine(t)}
 const points=[0,5,10,15,20]
 function pointName(t){
- if(t%10===0)return '过零点'
- return sine(t)>0?'最大值':'最小值'
+ if(t%10===0)return '过零'
+ return sine(t)>0?'正峰':'负峰'
 }
 function bindCursor(svg,j){
  svg.setAttribute('tabindex','0')
@@ -132,9 +132,10 @@ function charts(){
  for(let y of j?[18,122]:[18,70,122])s+=line('M65 '+y+'H497','#c7d2e5',1)+label(40,y+5,y===18?'311':y===70||j?'0':'−311',15)
  let path=''
  for(let x=0;x<=20;x+=0.125)path+=(x?'L':'M')+(65+x*21.6)+' '+yAt(x,j)
- const marks=j?'':[5,15].map(t=>{
-  const x=65+t*21.6,y=yAt(t,0)
-  return dot(x,y,c,5)+dot(x,y,'white',3)+'<g data-peak="'+t+'">'+label(x+61,y+5,pointName(t),15,c)+'</g>'
+ const marks=[5,10,15].map(t=>{
+  const x=65+t*21.6,y=yAt(t,j)
+  const text=j?(t===10?'最小值':'最大值'):pointName(t)
+  return dot(x,y,c,5)+dot(x,y,'white',3)+'<g data-peak="'+t+'">'+label(x+(t===10?46:56),y+(t===10?-3:5),text,15,c)+'</g>'
  }).join('')
  svg.innerHTML=s+label(13,75,'V',14)+label(281,165,'时间 t (ms)',14)+line(path,c,3)+marks+
  `<g id="cursor${j}"><path d="M0 10V128" stroke="${c}" stroke-width="2.3" stroke-dasharray="5 4"/><circle r="7" fill="${c}" stroke="white" stroke-width="2"/></g>`
@@ -149,8 +150,8 @@ function update(){
  if(current)current.style.strokeDashoffset=-time*27
  const t=time.toFixed(2)
  $('readTime').textContent='t = '+t+' ms'
- const name=points.includes(time)?'输入'+pointName(time)+' · ':''
- $('snapshot').textContent=v===0?'过零点 · 电流为零':name+(v>0?'D3、D4 导通':'D2、D5 导通')
+ const name=points.includes(time)?pointName(time)+' · |U| 最大 · ':''
+ $('snapshot').textContent=v===0?'过零点 · |U| 最小 · 电流为零':name+(v>0?'D3、D4 导通':'D2、D5 导通')
  for(const btn of $('ticks').children)btn.classList.toggle('selected',Number(btn.dataset.t)===time)
  $('time').value=time
  $('clock').textContent='t = '+time.toFixed(2)+' ms'
@@ -197,7 +198,7 @@ function configure(flip=false,autoplay=true){
   select.closest('label').style.color=color(pin)
  }
  all('#flip,#play,#speed,#time,#ticks button,button[onclick^="jump"]').forEach(b=>b.disabled=!polarity)
- for(const btn of $('ticks').children)btn.lastChild.textContent=pointName(+btn.dataset.t)
+ for(const btn of $('ticks').children)btn.lastChild.textContent=pointName(+btn.dataset.t)+(+btn.dataset.t%10===0?'·最小':'·最大')
  charts();playback();update()
 }
 $('pinA').onchange=$('pinB').onchange=({target})=>{
@@ -220,5 +221,6 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 page(0);$('reset').click();requestAnimationFrame(frame)
+
 
 
